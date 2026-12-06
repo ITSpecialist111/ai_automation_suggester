@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.8.0 - 2026-12-06
+
+### Added
+
+- Add Home Assistant 2026.12 LLM tools platform (`llm.py`) exposing `ai_automation_suggester__list_suggestions`, `ai_automation_suggester__generate_suggestions`, and `ai_automation_suggester__update_suggestion_status` on Home Assistant's admin-only `home_assistant` LLM API and built-in MCP Server (discussion #52). Older Home Assistant versions ignore the platform cleanly.
+- Support optional service response data (`SupportsResponse.OPTIONAL`) on `ai_automation_suggester.generate_suggestions`, returning generated suggestions, provider/model metadata, processed entity counts, and warnings when `return_response: true` is used in automations, scripts, or `ai_task` workflows.
+- Add **Opper** (`https://api.opper.ai/v3/compat`), **Runcrate** (`https://api.runcrate.ai/v1`), and **Atlas Cloud** (`https://api.atlascloud.ai/v1`) as OpenAI-compatible LLM providers, including fixed-sampling temperature guards for Claude 4.7+ and OpenAI GPT-5+ / `o`-series models (PRs #201, #202, #203).
+- Add explicit `gpt-6.1-sol` and `gpt-6-luna` entries to the OpenAI model catalog.
+- Enrich entity prompt context with Floor and Label registry metadata when available, derive human-readable names from device + entity registry entries when `friendly_name` is absent, and instruct models to emit modern Home Assistant 2026.12 YAML (`triggers` / `conditions` / `actions`, `target` with optional `exclude`, and purpose-specific button triggers).
+- Validate entity IDs referenced inside common Home Assistant template functions (`states()`, `is_state()`, `is_state_attr()`, `state_attr()`, `has_value()`, `entity_name()`, `state_translated()`) in generated YAML.
+- Add `status_detail` on the **AI Provider Status** diagnostic sensor explaining that `initializing` means on-demand generation has not been run yet (issue #195).
+
+### Fixed
+
+- Configure pytest to disable autoloading `pytest-homeassistant-custom-component` when present in local Windows virtual environments so the cross-platform test suite runs directly with `pytest`.
+
 ## 1.7.0 - 2026-10-25
 
 ### Fixed

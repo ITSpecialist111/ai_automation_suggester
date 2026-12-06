@@ -44,6 +44,12 @@ def test_provider_defaults_use_supported_models(provider, expected):
     assert model_catalog.get_model_capabilities(provider, expected).status == model_catalog.STATUS_STABLE
 
 
+def test_every_default_provider_has_a_catalog_entry():
+    assert set(DEFAULT_MODELS) == set(model_catalog.PROVIDER_CATALOGS)
+    for provider, default_model in DEFAULT_MODELS.items():
+        assert model_catalog.get_default_model(provider) == default_model
+
+
 def test_google_previous_default_warns_with_replacement():
     warnings = model_catalog.compatibility_warnings("Google", "gemini-2.5-flash")
     assert any("gemini-3.5-flash" in warning for warning in warnings)
@@ -192,7 +198,16 @@ def test_unknown_models_on_other_providers_keep_max_tokens(provider):
 )
 @pytest.mark.parametrize(
     "model",
-    ["gpt-5.4-mini", "openai/gpt-6.1-sol", "openai/o5-mini", "anthropic/claude-opus-4.7", "claude-sonnet-5-5"],
+    [
+        "gpt-5.4-mini",
+        "openai/gpt-6.1-sol",
+        "openai/gpt-6.1-sol:free",
+        "openai/o3:nitro",
+        "azure/gpt-5.4-mini",
+        "openai/o5-mini",
+        "anthropic/claude-opus-4.7",
+        "claude-sonnet-5-5",
+    ],
 )
 def test_fixed_sampling_models_omit_temperature_through_gateways(provider, model):
     assert model_catalog.should_send_temperature(provider, model) is False

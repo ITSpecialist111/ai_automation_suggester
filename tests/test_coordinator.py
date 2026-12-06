@@ -751,3 +751,70 @@ def test_minimax_dispatch_serializes_saved_or_default_model(
         "temperature": request_options.get("minimax_temperature", 0.7),
         "max_tokens": request_options.get("max_output_tokens", 500),
     }]
+
+
+def test_build_prompt_enriches_floor_labels_and_registry_display_name(monkeypatch):
+    states = {
+        "event.wall_remote": make_state(
+            "event.wall_remote",
+            "2026-12-06T10:00:00+00:00",
+            {
+                "device_class": "button",
+                "event_types": ["single_press", "long_press_start"],
+                "access_token": "super-secret-camera-token",
+            },
+        )
+    }
+    entities = {
+        "event.wall_remote": SimpleNamespace(
+            area_id=None,
+            device_id="dev-remote",
+            name=None,
+            original_name="Top Button",
+            labels={"lbl_security"},
+        )
+    }
+    devices = {
+        "dev-remote": SimpleNamespace(
+            id="dev-remote",
+            area_id="hallway",
+            manufacturer="Aqara",
+            model="WXKG11LM",
+            name="Zigbee Switch",
+            name_by_user="Hallway Remote",
+            labels={"lbl_zigbee"},
+        )
+    }
+    areas = {"hallway": SimpleNamespace(name="Hallway", floor_id="ground_floor")}
+    coordinator, entity_registry, area_registry = make_coordinator(
+        monkeypatch,
+        states=states,
+        options={"max_input_tokens": 4000},
+    )
+    entity_registry.entries.update(entities)
+    coordinator.device_registry.entries.update(devices)
+    area_registry.entries.update(areas)
+    coordinator.floor_registry = SimpleNamespace(
+        async_get_floor=lambda fid: SimpleNamespace(name="Ground Floor") if fid == "ground_floor" else None
+    )
+    coordinator.label_registry = SimpleNamespace(
+        async_get_label=lambda lid: SimpleNamespace(
+            name={"lbl_security": "Security", "lbl_zigbee": "Zigbee"}.get(lid, lid)
+        )
+    )
+
+    result = asyncio.run(coordinator._build_prompt(coordinator._collect_entities()))
+
+    assert "Friendly Name: Hallway Remote Top Button" in result.prompt
+    assert "Area: Hallway (area_id: hallway)" in result.prompt
+    assert "Floor: Ground Floor (floor_id: ground_floor)" in result.prompt
+    assert "Labels: Security (lbl_security), Zigbee (lbl_zigbee)" in result.prompt
+    assert "Home Assistant 2026.12 YAML" in result.prompt
+    assert "super-secret-camera-token" not in result.prompt
+
+    coordinator.hass.config.version = "2024.6.0"
+    coordinator.SYSTEM_PROMPT = coordinator_module._default_system_prompt(coordinator.hass)
+    legacy_result = asyncio.run(coordinator._build_prompt(coordinator._collect_entities()))
+    assert "Home Assistant 2024 YAML" in legacy_result.prompt
+
+

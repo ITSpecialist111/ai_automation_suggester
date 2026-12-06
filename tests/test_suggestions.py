@@ -538,3 +538,49 @@ def test_json_escape_repair_only_changes_invalid_escapes():
     text = r'"keep \\x \" \/ \n \u00e9, repair \xED \u12 \' \$"'
 
     assert suggestions._repair_json_escapes(text) == r'"keep \\x \" \/ \n \u00e9, repair \\xED \\u12 ' + "'" + r' \\$"'
+
+
+def test_yaml_template_entity_functions_are_validated_against_sampled_entities():
+    yaml_code = (
+        "alias: Announce timer\n"
+        "triggers:\n"
+        "  - trigger: button.pressed\n"
+        "    target:\n"
+        "      entity_id: event.kitchen_button\n"
+        "actions:\n"
+        "  - action: light.turn_on\n"
+        "    target:\n"
+        '      entity_id: "{{ trigger.entity_id }}"\n'
+        "  - action: notify.send_message\n"
+        "    data:\n"
+        '      message: "{{ entity_name(\'timer_list.kitchen\') }} {{ states.sensor.oven_state.state }}"\n'
+    )
+    raw = json.dumps(
+        {
+            "suggestions": [
+                {
+                    "title": "Announce timer",
+                    "description": "Speak timer status.",
+                    "yaml": yaml_code,
+                    "entities_used": [],
+                }
+            ]
+        }
+    )
+
+    parsed = suggestions.parse_suggestion_response(
+        raw,
+        provider="OpenAI",
+        model="gpt-6.1-sol",
+        created_at=datetime(2026, 12, 6, 12, 0, 0),
+        entities_processed=["event.kitchen_button", "timer_list.kitchen"],
+    )
+
+    assert parsed[0]["yaml_entities_used"] == [
+        "event.kitchen_button",
+        "timer_list.kitchen",
+        "sensor.oven_state",
+    ]
+    assert any("sensor.oven_state" in warning for warning in parsed[0]["warnings"])
+    assert not any("timer_list.kitchen" in warning for warning in parsed[0]["warnings"])
+

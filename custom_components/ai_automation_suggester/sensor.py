@@ -343,7 +343,18 @@ class AIProviderStatusSensor(AIBaseSensor):
         else:
             self._attr_native_value = PROVIDER_STATUS_INITIALIZING
 
+        if self._attr_native_value == PROVIDER_STATUS_INITIALIZING:
+            status_detail = (
+                "Ready for on-demand generation. Run action "
+                "ai_automation_suggester.generate_suggestions; no inference runs at startup."
+            )
+        elif self._attr_native_value == PROVIDER_STATUS_CONNECTED:
+            status_detail = "Last generation request succeeded."
+        else:
+            status_detail = str(data.get("last_error") or "Last generation request failed.")
+
         self._attr_extra_state_attributes = {
+            "status_detail": status_detail,
             "last_error_message": data.get("last_error", None),
             "last_attempted_update": data.get("last_update"),
             "provider": data.get("provider", self._provider_name),

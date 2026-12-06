@@ -32,6 +32,15 @@ TRUNCATION_REASONS = frozenset(
     {"length", "max_tokens", "max_output_tokens", "model_length", "model_context_window_exceeded"}
 )
 ENTITY_ID_RE = re.compile(r"(?<![a-z0-9_])([a-z0-9_]+\.[a-z0-9_]+)(?![a-z0-9_])", re.IGNORECASE)
+TEMPLATE_ENTITY_CALL_RE = re.compile(
+    r"(?:states|is_state|is_state_attr|state_attr|has_value|entity_name|state_translated)"
+    r"\s*\(\s*['\"]([a-z0-9_]+\.[a-z0-9_]+)['\"]",
+    re.IGNORECASE,
+)
+TEMPLATE_STATE_OBJ_RE = re.compile(
+    r"\bstates\.([a-z0-9_]+\.[a-z0-9_]+)(?![a-z0-9_])",
+    re.IGNORECASE,
+)
 SERVICE_RE = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$", re.IGNORECASE)
 ENTITY_REFERENCE_KEYS = {"entity_id", "entity_ids"}
 SERVICE_REFERENCE_KEYS = {"service", "action"}
@@ -88,12 +97,26 @@ def _unique_strings(values: list[Any]) -> list[str]:
     return list(dict.fromkeys(str(value).strip() for value in values if str(value).strip()))
 
 
-def _entity_ids_from_value(value: Any) -> list[str]:
+def _template_entity_ids(value: str) -> list[str]:
+    return [
+        *TEMPLATE_ENTITY_CALL_RE.findall(value),
+        *TEMPLATE_STATE_OBJ_RE.findall(value),
+    ]
+
+
+def _entity_ids_from_value(value: Any, visited: set[int] | None = None) -> list[str]:
     """Extract entity IDs from a scalar or nested entity target value."""
 
+    seen = visited if visited is not None else set()
     if isinstance(value, (list, tuple, set)):
-        return [entity_id for item in value for entity_id in _entity_ids_from_value(item)]
+        obj_id = id(value)
+        if obj_id in seen:
+            return []
+        seen.add(obj_id)
+        return [entity_id for item in value for entity_id in _entity_ids_from_value(item, seen)]
     if isinstance(value, str):
+        if "{{" in value or "{%" in value:
+            return _template_entity_ids(value)
         return ENTITY_ID_RE.findall(value)
     return []
 
@@ -103,9 +126,14 @@ def _yaml_references(parsed: Any) -> tuple[list[str], list[str]]:
 
     entity_ids: list[str] = []
     services: list[str] = []
+    visited: set[int] = set()
 
     def walk(value: Any) -> None:
         if isinstance(value, dict):
+            obj_id = id(value)
+            if obj_id in visited:
+                return
+            visited.add(obj_id)
             for raw_key, child in value.items():
                 key = str(raw_key)
                 if key in ENTITY_REFERENCE_KEYS:
@@ -118,8 +146,14 @@ def _yaml_references(parsed: Any) -> tuple[list[str], list[str]]:
                         services.append(service)
                 walk(child)
         elif isinstance(value, list):
+            obj_id = id(value)
+            if obj_id in visited:
+                return
+            visited.add(obj_id)
             for child in value:
                 walk(child)
+        elif isinstance(value, str) and ("{{" in value or "{%" in value):
+            entity_ids.extend(_template_entity_ids(value))
 
     walk(parsed)
     return _unique_strings(entity_ids), _unique_strings(services)

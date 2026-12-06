@@ -116,6 +116,26 @@ OPENAI_MODELS = (
         omit_temperature=True,
     ),
     ModelCapabilities(
+        "gpt-6.1-sol",
+        "GPT-6.1 Sol",
+        endpoint_family="responses",
+        token_parameter="max_output_tokens",
+        supports_structured_output=True,
+        supports_json_schema=True,
+        supports_reasoning=True,
+        omit_temperature=True,
+    ),
+    ModelCapabilities(
+        "gpt-6-luna",
+        "GPT-6 Luna",
+        endpoint_family="responses",
+        token_parameter="max_output_tokens",
+        supports_structured_output=True,
+        supports_json_schema=True,
+        supports_reasoning=True,
+        omit_temperature=True,
+    ),
+    ModelCapabilities(
         "gpt-4o-mini",
         "GPT-4o Mini",
         token_parameter="max_completion_tokens",
@@ -660,6 +680,12 @@ PROVIDER_CATALOGS: dict[str, ProviderCatalog] = {
         True,
         "https://api.atlascloud.ai/v1/models",
     ),
+    "LiteLLM": ProviderCatalog(
+        "LiteLLM",
+        "openai/gpt-4o-mini",
+        (),
+        True,
+    ),
 }
 
 
@@ -763,19 +789,21 @@ def _lookup_model_capabilities(provider: str, model: str | None) -> ModelCapabil
     return ModelCapabilities(selected, status=STATUS_CUSTOM)
 
 
-_OPENAI_GPT_MAJOR_RE = re.compile(r"^gpt-(\d+)(?:[.\-]|$)")
-_OPENAI_O_SERIES_RE = re.compile(r"^o\d+(?:[.\-]|$)")
+_OPENAI_GPT_MAJOR_RE = re.compile(r"^gpt-(\d+)(?:[.\-:]|$)")
+_OPENAI_O_SERIES_RE = re.compile(r"^o\d+(?:[.\-:]|$)")
+_OPENAI_PROVIDER_PREFIX_RE = re.compile(r"^(?:openai|azure|azure_ai)/")
 
 
 def is_openai_reasoning_family(model: str | None) -> bool:
     """Return True for OpenAI GPT-5-or-later and o-series model names.
 
     These models reject ``max_tokens`` and custom temperatures. Matching by
-    version number keeps new generations such as ``gpt-6.1-sol`` working
-    without a catalog update (issue #192).
+    version number and stripping OpenAI/Azure router prefixes and OpenRouter
+    variant suffixes (such as ``:nitro`` or ``:free``) keeps new generations
+    working without a catalog update (issue #192).
     """
 
-    name = (model or "").strip().lower()
+    name = _OPENAI_PROVIDER_PREFIX_RE.sub("", (model or "").strip().lower())
     if _OPENAI_O_SERIES_RE.match(name):
         return True
     match = _OPENAI_GPT_MAJOR_RE.match(name)
