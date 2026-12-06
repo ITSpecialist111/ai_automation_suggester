@@ -32,6 +32,9 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from .const import (
     CONF_ANTHROPIC_API_KEY,
     CONF_ANTHROPIC_MODEL,
+    CONF_ATLASCLOUD_API_KEY,
+    CONF_ATLASCLOUD_MODEL,
+    CONF_ATLASCLOUD_TEMPERATURE,
     CONF_CHEAPERINFERENCE_API_KEY,
     CONF_CHEAPERINFERENCE_MODEL,
     CONF_CHEAPERINFERENCE_REASONING_MAX_TOKENS,
@@ -118,6 +121,7 @@ from .const import (
     DEFAULT_TEMPERATURE,
     DOMAIN,
     ENDPOINT_ANTHROPIC,
+    ENDPOINT_ATLASCLOUD,
     ENDPOINT_CHEAPERINFERENCE,
     ENDPOINT_GROQ,
     ENDPOINT_LOCALAI,
@@ -298,6 +302,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Cheaper Inference": CONF_CHEAPERINFERENCE_MODEL,
             "Opper": CONF_OPPER_MODEL,
             "Runcrate": CONF_RUNCRATE_MODEL,
+            "Atlas Cloud": CONF_ATLASCLOUD_MODEL,
             "OpenAI Azure": CONF_OPENAI_AZURE_DEPLOYMENT_ID,
             "Generic OpenAI": CONF_GENERIC_OPENAI_MODEL,
             "LiteLLM": CONF_LITELLM_MODEL,
@@ -937,6 +942,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Cheaper Inference": self._cheaperinference,
             "Opper": self._opper,
             "Runcrate": self._runcrate,
+            "Atlas Cloud": self._atlascloud,
             "OpenAI Azure": self._openai_azure,
             "Generic OpenAI": self._generic_openai,
             "LiteLLM": self._litellm,
@@ -1491,6 +1497,25 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             provider_label="Runcrate",
         )
         return self._extract_chat_content(response, "Runcrate") if response else None
+
+    async def _atlascloud(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_ATLASCLOUD_API_KEY)
+        if not api_key:
+            raise ValueError("Atlas Cloud API key not configured")
+        model = self._current_model("Atlas Cloud")
+        body = self._openai_compatible_body(
+            provider="Atlas Cloud",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_ATLASCLOUD_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_ATLASCLOUD,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="Atlas Cloud",
+        )
+        return self._extract_chat_content(response, "Atlas Cloud") if response else None
 
     async def _minimax(self, prompt: str) -> str | None:
         api_key = self._opt(CONF_MINIMAX_API_KEY)

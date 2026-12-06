@@ -588,6 +588,8 @@ def test_litellm_temperature_follows_model_capabilities(monkeypatch, model, send
     ("Opper", "opper", "gpt-5.4-mini", False),
     ("Runcrate", "runcrate", "deepseek-ai/DeepSeek-V4.1-Flash", True),
     ("Runcrate", "runcrate", "zai-org/GLM-5.3-Flash", True),
+    ("Atlas Cloud", "atlascloud", "deepseek-ai/deepseek-v4-flash", True),
+    ("Atlas Cloud", "atlascloud", "qwen/qwen3.5-397b-a17b", True),
     ("MiniMax", "minimax", "MiniMax-M3.1-Flash", True),
     ("MiniMax", "minimax", "MiniMax-M2.7", True),
 ])

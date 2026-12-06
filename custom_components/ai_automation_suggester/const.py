@@ -128,6 +128,11 @@ CONF_MINIMAX_MODEL = "minimax_model"
 CONF_MINIMAX_BASE_URL = "minimax_base_url"
 CONF_MINIMAX_TEMPERATURE = "minimax_temperature"
 
+# Atlas Cloud
+CONF_ATLASCLOUD_API_KEY = "atlascloud_api_key"
+CONF_ATLASCLOUD_MODEL = "atlascloud_model"
+CONF_ATLASCLOUD_TEMPERATURE = "atlascloud_temperature"
+
 # Cheaper Inference
 CONF_CHEAPERINFERENCE_API_KEY = "cheaperinference_api_key"
 CONF_CHEAPERINFERENCE_MODEL = "cheaperinference_model"
@@ -178,6 +183,7 @@ DEFAULT_MODELS = {
     "Cheaper Inference": "gpt-5.4-mini",
     "Opper": "claude-sonnet-4-6",
     "Runcrate": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "Atlas Cloud": "deepseek-ai/deepseek-v4-flash",
     "Generic OpenAI": "gpt-4o-mini",
     "LiteLLM": "openai/gpt-4o-mini",
 }
@@ -220,6 +226,7 @@ MINIMAX_BASE_URLS = [
 ENDPOINT_CHEAPERINFERENCE = "https://api.cheaperinference.com/v1/chat/completions"
 ENDPOINT_OPPER = "https://api.opper.ai/v3/compat/chat/completions"
 ENDPOINT_RUNCRATE = "https://api.runcrate.ai/v1/chat/completions"
+ENDPOINT_ATLASCLOUD = "https://api.atlascloud.ai/v1/chat/completions"
 
 
 # ─────────────────────────────────────────────────────────────
