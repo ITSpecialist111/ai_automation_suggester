@@ -1,11 +1,18 @@
 """The AI Automation Suggester integration."""
+import inspect
 import logging
+from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ConfigEntryNotReady, ServiceValidationError
 from homeassistant.helpers.typing import ConfigType
+
+try:
+    from homeassistant.core import SupportsResponse
+except ImportError:  # pragma: no cover - lightweight test stubs
+    SupportsResponse = None  # type: ignore[assignment]
 
 from .api import async_register_http_views
 from .const import (
@@ -82,7 +89,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.data.setdefault(DOMAIN, {})
     async_register_http_views(hass)
 
-    async def handle_generate_suggestions(call: ServiceCall) -> None:
+    async def handle_generate_suggestions(call: ServiceCall) -> dict[str, Any] | None:
         """Handle the generate_suggestions service call."""
         try:
             coordinator = None
@@ -112,6 +119,25 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 script_read_yaml=call.data.get("script_read_yaml", False),
                 script_limit=call.data.get("script_limit", 100),
             )
+            if getattr(call, "return_response", False):
+                data = coordinator.data or {}
+                run_items = data.get("last_run_suggestions")
+                if run_items is None:
+                    run_items = (data.get("suggestion_history") or [])[:5]
+                processed = data.get("last_run_entities_processed")
+                if processed is None:
+                    processed = data.get("entities_processed") or []
+                return {
+                    "provider": data.get("provider"),
+                    "model": data.get("model"),
+                    "suggestion_count": len(run_items),
+                    "history_count": data.get("suggestion_count", 0),
+                    "entities_processed_count": len(processed),
+                    "latest_suggestion": run_items[0] if run_items else None,
+                    "suggestions": run_items[:5],
+                    "warnings": data.get("warnings") or [],
+                }
+            return None
 
         except ServiceValidationError:
             raise
@@ -135,12 +161,17 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         if suggestion is None:
             raise ServiceValidationError("Suggestion not found")
 
-    # Register the service
+    register_kwargs: dict[str, Any] = {"schema": GENERATE_SUGGESTIONS_SCHEMA}
+    if SupportsResponse is not None and "supports_response" in inspect.signature(
+        hass.services.async_register
+    ).parameters:
+        register_kwargs["supports_response"] = SupportsResponse.OPTIONAL
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_GENERATE_SUGGESTIONS,
         handle_generate_suggestions,
-        schema=GENERATE_SUGGESTIONS_SCHEMA,
+        **register_kwargs,
     )
     hass.services.async_register(
         DOMAIN,

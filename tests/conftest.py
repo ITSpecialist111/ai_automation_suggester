@@ -11,16 +11,23 @@ def _install_homeassistant_stubs() -> None:
     homeassistant = types.ModuleType("homeassistant")
     components = types.ModuleType("homeassistant.components")
     components.__path__ = []
+    http_component = types.ModuleType("homeassistant.components.http")
+    llm_component = types.ModuleType("homeassistant.components.llm")
     persistent_notification = types.ModuleType("homeassistant.components.persistent_notification")
     sensor = types.ModuleType("homeassistant.components.sensor")
     config_entries = types.ModuleType("homeassistant.config_entries")
     const = types.ModuleType("homeassistant.const")
+    exceptions = types.ModuleType("homeassistant.exceptions")
     entity_platform = types.ModuleType("homeassistant.helpers.entity_platform")
     core = types.ModuleType("homeassistant.core")
     helpers = types.ModuleType("homeassistant.helpers")
     area_registry = types.ModuleType("homeassistant.helpers.area_registry")
     device_registry = types.ModuleType("homeassistant.helpers.device_registry")
     entity_registry = types.ModuleType("homeassistant.helpers.entity_registry")
+    floor_registry = types.ModuleType("homeassistant.helpers.floor_registry")
+    label_registry = types.ModuleType("homeassistant.helpers.label_registry")
+    llm_helpers = types.ModuleType("homeassistant.helpers.llm")
+    typing_helpers = types.ModuleType("homeassistant.helpers.typing")
     aiohttp_client = types.ModuleType("homeassistant.helpers.aiohttp_client")
     selector = types.ModuleType("homeassistant.helpers.selector")
     storage = types.ModuleType("homeassistant.helpers.storage")
@@ -94,6 +101,75 @@ def _install_homeassistant_stubs() -> None:
         def __init__(self, **kwargs):
             super().__init__(**kwargs)
 
+    class ConfigEntryNotReady(Exception):
+        pass
+
+    class ServiceValidationError(Exception):
+        pass
+
+    class ServiceCall:
+        def __init__(self, data=None, *, return_response=False):
+            self.data = data or {}
+            self.return_response = return_response
+
+    class SupportsResponse:
+        NONE = "none"
+        ONLY = "only"
+        OPTIONAL = "optional"
+
+    class HomeAssistantView:
+        def json(self, result, status_code=200):
+            return {"result": result, "status_code": status_code}
+
+    class LLMTools:
+        def __init__(self, tools, prompt=None):
+            self.tools = tools
+            self.prompt = prompt
+
+    class ToolAnnotations:
+        def __init__(
+            self,
+            *,
+            read_only=False,
+            destructive=True,
+            idempotent=False,
+            open_world=True,
+        ):
+            self.read_only = read_only
+            self.destructive = destructive
+            self.idempotent = idempotent
+            self.open_world = open_world
+
+    class ToolInput:
+        def __init__(self, tool_name, tool_args=None):
+            self.tool_name = tool_name
+            self.tool_args = tool_args or {}
+
+    class ToolResult:
+        def __init__(self, data, error=False):
+            self.data = data
+            self.error = error
+
+    class Tool:
+        name = ""
+        title = None
+        description = None
+        annotations = None
+        integration = None
+        parameters = None
+
+    http_component.HomeAssistantView = HomeAssistantView
+    llm_component.LLMTools = LLMTools
+    llm_helpers.LLM_API_ASSIST = "assist"
+    llm_helpers.LLM_API_HOME_ASSISTANT = "home_assistant"
+    llm_helpers.LLMContext = object
+    llm_helpers.Tool = Tool
+    llm_helpers.ToolAnnotations = ToolAnnotations
+    llm_helpers.ToolInput = ToolInput
+    llm_helpers.ToolResult = ToolResult
+    typing_helpers.ConfigType = dict
+    exceptions.ConfigEntryNotReady = ConfigEntryNotReady
+    exceptions.ServiceValidationError = ServiceValidationError
     sensor.SensorEntity = SensorEntity
     sensor.SensorEntityDescription = SensorEntityDescription
     sensor.SensorStateClass = SensorStateClass
@@ -109,6 +185,8 @@ def _install_homeassistant_stubs() -> None:
     update_coordinator.CoordinatorEntity = CoordinatorEntity
     core.callback = lambda func: func
     core.HomeAssistant = HomeAssistant
+    core.ServiceCall = ServiceCall
+    core.SupportsResponse = SupportsResponse
     aiohttp_client.async_get_clientsession = lambda hass: hass.session
     update_coordinator.DataUpdateCoordinator = DataUpdateCoordinator
     storage.Store = Store
@@ -118,16 +196,27 @@ def _install_homeassistant_stubs() -> None:
     device_registry.async_get = lambda hass: None
     entity_registry.EntityRegistry = object
     entity_registry.async_get = lambda hass: None
+    floor_registry.FloorRegistry = object
+    floor_registry.async_get = lambda hass: None
+    label_registry.LabelRegistry = object
+    label_registry.async_get = lambda hass: None
 
+    components.http = http_component
+    components.llm = llm_component
     components.persistent_notification = persistent_notification
     components.sensor = sensor
     helpers.entity_platform = entity_platform
     helpers.selector = selector
     homeassistant.config_entries = config_entries
     homeassistant.const = const
+    homeassistant.exceptions = exceptions
     helpers.area_registry = area_registry
     helpers.device_registry = device_registry
     helpers.entity_registry = entity_registry
+    helpers.floor_registry = floor_registry
+    helpers.label_registry = label_registry
+    helpers.llm = llm_helpers
+    helpers.typing = typing_helpers
     homeassistant.components = components
     homeassistant.core = core
     homeassistant.helpers = helpers
@@ -135,15 +224,22 @@ def _install_homeassistant_stubs() -> None:
     modules = {
         "homeassistant": homeassistant,
         "homeassistant.components": components,
+        "homeassistant.components.http": http_component,
+        "homeassistant.components.llm": llm_component,
         "homeassistant.components.persistent_notification": persistent_notification,
         "homeassistant.components.sensor": sensor,
         "homeassistant.config_entries": config_entries,
         "homeassistant.const": const,
         "homeassistant.core": core,
+        "homeassistant.exceptions": exceptions,
         "homeassistant.helpers": helpers,
         "homeassistant.helpers.area_registry": area_registry,
         "homeassistant.helpers.device_registry": device_registry,
         "homeassistant.helpers.entity_registry": entity_registry,
+        "homeassistant.helpers.floor_registry": floor_registry,
+        "homeassistant.helpers.label_registry": label_registry,
+        "homeassistant.helpers.llm": llm_helpers,
+        "homeassistant.helpers.typing": typing_helpers,
         "homeassistant.helpers.aiohttp_client": aiohttp_client,
         "homeassistant.helpers.entity_platform": entity_platform,
         "homeassistant.helpers.selector": selector,

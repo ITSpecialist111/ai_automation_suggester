@@ -116,6 +116,26 @@ OPENAI_MODELS = (
         omit_temperature=True,
     ),
     ModelCapabilities(
+        "gpt-6.1-sol",
+        "GPT-6.1 Sol",
+        endpoint_family="responses",
+        token_parameter="max_output_tokens",
+        supports_structured_output=True,
+        supports_json_schema=True,
+        supports_reasoning=True,
+        omit_temperature=True,
+    ),
+    ModelCapabilities(
+        "gpt-6-luna",
+        "GPT-6 Luna",
+        endpoint_family="responses",
+        token_parameter="max_output_tokens",
+        supports_structured_output=True,
+        supports_json_schema=True,
+        supports_reasoning=True,
+        omit_temperature=True,
+    ),
+    ModelCapabilities(
         "gpt-4o-mini",
         "GPT-4o Mini",
         token_parameter="max_completion_tokens",
@@ -537,6 +557,135 @@ PROVIDER_CATALOGS: dict[str, ProviderCatalog] = {
         True,
         "https://api.cheaperinference.com/v1/models",
     ),
+    "Opper": ProviderCatalog(
+        "Opper",
+        "claude-sonnet-4-6",
+        (
+            ModelCapabilities(
+                "claude-sonnet-4-6",
+                "Claude Sonnet 4.6 via Opper",
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "gpt-5.4-mini",
+                "GPT-5.4 Mini via Opper",
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "gpt-5.5",
+                "GPT-5.5 via Opper",
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "gemini-3.8-flash",
+                "Gemini 3.8 Flash via Opper",
+                supports_structured_output=True,
+                supports_json_schema=True,
+            ),
+        ),
+        True,
+        "https://api.opper.ai/v3/compat/models",
+    ),
+    "Runcrate": ProviderCatalog(
+        "Runcrate",
+        "deepseek-ai/DeepSeek-V4.1-Flash",
+        (
+            ModelCapabilities(
+                "deepseek-ai/DeepSeek-V4.1-Flash",
+                "DeepSeek V4.1 Flash via Runcrate",
+                context_window=1_048_576,
+                max_output_tokens=1_048_576,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "zai-org/GLM-5.3-Flash",
+                "GLM 5.3 Flash via Runcrate",
+                context_window=1_048_576,
+                max_output_tokens=1_048_576,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "zai-org/GLM-5.3",
+                "GLM 5.3 via Runcrate",
+                context_window=1_048_576,
+                max_output_tokens=1_048_576,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "Qwen/Qwen3.8-Flash",
+                "Qwen3.8 Flash via Runcrate",
+                context_window=1_000_000,
+                max_output_tokens=1_000_000,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "moonshotai/Kimi-K2.6",
+                "Kimi K2.6 via Runcrate",
+                context_window=262_144,
+                max_output_tokens=16_384,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+        ),
+        True,
+        "https://api.runcrate.ai/v1/models",
+    ),
+    "Atlas Cloud": ProviderCatalog(
+        "Atlas Cloud",
+        "deepseek-ai/deepseek-v4-flash",
+        (
+            ModelCapabilities(
+                "deepseek-ai/deepseek-v4-flash",
+                "DeepSeek V4 Flash via Atlas Cloud",
+                context_window=1_048_576,
+                max_output_tokens=393_216,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "deepseek-ai/deepseek-v4-pro",
+                "DeepSeek V4 Pro via Atlas Cloud",
+                context_window=1_048_576,
+                max_output_tokens=393_216,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "zai-org/glm-5.2",
+                "GLM 5.2 via Atlas Cloud",
+                context_window=1_048_576,
+                max_output_tokens=131_072,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+        ),
+        True,
+        "https://api.atlascloud.ai/v1/models",
+    ),
+    "LiteLLM": ProviderCatalog(
+        "LiteLLM",
+        "openai/gpt-4o-mini",
+        (),
+        True,
+    ),
 }
 
 
@@ -578,7 +727,19 @@ def get_model_capabilities(provider: str, model: str | None) -> ModelCapabilitie
         provider == "Anthropic"
         or is_fixed_sampling_claude(selected)
         or (
-            provider in {"OpenAI", "OpenAI Azure", "Custom OpenAI", "Generic OpenAI", "OpenRouter", "Requesty", "Cheaper Inference", "LiteLLM"}
+            provider in {
+                "OpenAI",
+                "OpenAI Azure",
+                "Custom OpenAI",
+                "Generic OpenAI",
+                "OpenRouter",
+                "Requesty",
+                "Cheaper Inference",
+                "Opper",
+                "Runcrate",
+                "Atlas Cloud",
+                "LiteLLM",
+            }
             and is_openai_reasoning_family(openai_name)
         )
     ):
@@ -628,19 +789,21 @@ def _lookup_model_capabilities(provider: str, model: str | None) -> ModelCapabil
     return ModelCapabilities(selected, status=STATUS_CUSTOM)
 
 
-_OPENAI_GPT_MAJOR_RE = re.compile(r"^gpt-(\d+)(?:[.\-]|$)")
-_OPENAI_O_SERIES_RE = re.compile(r"^o\d+(?:[.\-]|$)")
+_OPENAI_GPT_MAJOR_RE = re.compile(r"^gpt-(\d+)(?:[.\-:]|$)")
+_OPENAI_O_SERIES_RE = re.compile(r"^o\d+(?:[.\-:]|$)")
+_OPENAI_PROVIDER_PREFIX_RE = re.compile(r"^(?:openai|azure|azure_ai)/")
 
 
 def is_openai_reasoning_family(model: str | None) -> bool:
     """Return True for OpenAI GPT-5-or-later and o-series model names.
 
     These models reject ``max_tokens`` and custom temperatures. Matching by
-    version number keeps new generations such as ``gpt-6.1-sol`` working
-    without a catalog update (issue #192).
+    version number and stripping OpenAI/Azure router prefixes and OpenRouter
+    variant suffixes (such as ``:nitro`` or ``:free``) keeps new generations
+    working without a catalog update (issue #192).
     """
 
-    name = (model or "").strip().lower()
+    name = _OPENAI_PROVIDER_PREFIX_RE.sub("", (model or "").strip().lower())
     if _OPENAI_O_SERIES_RE.match(name):
         return True
     match = _OPENAI_GPT_MAJOR_RE.match(name)

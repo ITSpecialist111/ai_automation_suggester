@@ -34,11 +34,20 @@ def test_deprecated_google_model_warns():
     assert any("deprecated" in warning.lower() for warning in warnings)
 
 
-@pytest.mark.parametrize("provider,expected", [("Google", "gemini-3.5-flash"), ("Groq", "openai/gpt-oss-120b")])
+@pytest.mark.parametrize(
+    "provider,expected",
+    [("Google", "gemini-3.5-flash"), ("Groq", "openai/gpt-oss-120b"), ("Opper", "claude-sonnet-4-6")],
+)
 def test_provider_defaults_use_supported_models(provider, expected):
     assert DEFAULT_MODELS[provider] == expected
     assert model_catalog.get_provider_catalog(provider).default_model == expected
     assert model_catalog.get_model_capabilities(provider, expected).status == model_catalog.STATUS_STABLE
+
+
+def test_every_default_provider_has_a_catalog_entry():
+    assert set(DEFAULT_MODELS) == set(model_catalog.PROVIDER_CATALOGS)
+    for provider, default_model in DEFAULT_MODELS.items():
+        assert model_catalog.get_default_model(provider) == default_model
 
 
 def test_google_previous_default_warns_with_replacement():
@@ -174,10 +183,31 @@ def test_unknown_models_on_other_providers_keep_max_tokens(provider):
     assert model_catalog.chat_token_parameter(provider, "my-custom-deployment") == "max_tokens"
 
 
-@pytest.mark.parametrize("provider", ["OpenRouter", "Requesty", "Cheaper Inference", "LiteLLM", "Generic OpenAI"])
+@pytest.mark.parametrize(
+    "provider",
+    [
+        "OpenRouter",
+        "Requesty",
+        "Cheaper Inference",
+        "Opper",
+        "Runcrate",
+        "Atlas Cloud",
+        "LiteLLM",
+        "Generic OpenAI",
+    ],
+)
 @pytest.mark.parametrize(
     "model",
-    ["gpt-5.4-mini", "openai/gpt-6.1-sol", "openai/o5-mini", "anthropic/claude-opus-4.7", "claude-sonnet-5-5"],
+    [
+        "gpt-5.4-mini",
+        "openai/gpt-6.1-sol",
+        "openai/gpt-6.1-sol:free",
+        "openai/o3:nitro",
+        "azure/gpt-5.4-mini",
+        "openai/o5-mini",
+        "anthropic/claude-opus-4.7",
+        "claude-sonnet-5-5",
+    ],
 )
 def test_fixed_sampling_models_omit_temperature_through_gateways(provider, model):
     assert model_catalog.should_send_temperature(provider, model) is False
@@ -207,7 +237,19 @@ def test_claude_fixed_sampling_detection(model, expected):
     assert model_catalog.is_fixed_sampling_claude(model) is expected
 
 
-@pytest.mark.parametrize("provider", ["OpenRouter", "Requesty", "Cheaper Inference", "LiteLLM", "Generic OpenAI"])
+@pytest.mark.parametrize(
+    "provider",
+    [
+        "OpenRouter",
+        "Requesty",
+        "Cheaper Inference",
+        "Opper",
+        "Runcrate",
+        "Atlas Cloud",
+        "LiteLLM",
+        "Generic OpenAI",
+    ],
+)
 @pytest.mark.parametrize("model", ["openai/gpt-4o-mini", "anthropic/claude-sonnet-4.6", "my-local-model", "gpt-oss-120b"])
 def test_other_models_keep_configured_temperature(provider, model):
     assert model_catalog.should_send_temperature(provider, model) is True

@@ -64,3 +64,7 @@ def test_provider_status_tracks_request_outcome(request_succeeded, last_error, r
 
     assert sensor._attr_native_value == expected
     assert sensor._attr_extra_state_attributes["last_error_message"] == last_error
+    assert sensor._attr_extra_state_attributes["status_detail"]
+    if expected == "initializing":
+        assert "on-demand" in sensor._attr_extra_state_attributes["status_detail"]
+

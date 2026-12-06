@@ -23,6 +23,7 @@ from homeassistant.helpers.update_coordinator import (
 
 from .const import (
     CONF_ANTHROPIC_MODEL,
+    CONF_ATLASCLOUD_MODEL,
     CONF_CHEAPERINFERENCE_MODEL,
     CONF_CUSTOM_OPENAI_MODEL,
     CONF_GENERIC_OPENAI_MODEL,
@@ -39,9 +40,11 @@ from .const import (
     # Model configuration keys (used to display current model)
     CONF_OPENAI_MODEL,
     CONF_OPENROUTER_MODEL,
+    CONF_OPPER_MODEL,
     CONF_PERPLEXITY_MODEL,
     CONF_PROVIDER,
     CONF_REQUESTY_MODEL,
+    CONF_RUNCRATE_MODEL,
     DEFAULT_MAX_INPUT_TOKENS,
     DEFAULT_MAX_OUTPUT_TOKENS,
     DEFAULT_MODELS,
@@ -76,6 +79,9 @@ PROVIDER_TO_MODEL_KEY_MAP: dict[str, str] = {
     "Requesty": CONF_REQUESTY_MODEL,
     "MiniMax": CONF_MINIMAX_MODEL,
     "Cheaper Inference": CONF_CHEAPERINFERENCE_MODEL,
+    "Opper": CONF_OPPER_MODEL,
+    "Runcrate": CONF_RUNCRATE_MODEL,
+    "Atlas Cloud": CONF_ATLASCLOUD_MODEL,
     "OpenAI Azure": CONF_OPENAI_AZURE_DEPLOYMENT_ID,
     "Generic OpenAI": CONF_GENERIC_OPENAI_MODEL,
     "LiteLLM": CONF_LITELLM_MODEL,
@@ -337,7 +343,18 @@ class AIProviderStatusSensor(AIBaseSensor):
         else:
             self._attr_native_value = PROVIDER_STATUS_INITIALIZING
 
+        if self._attr_native_value == PROVIDER_STATUS_INITIALIZING:
+            status_detail = (
+                "Ready for on-demand generation. Run action "
+                "ai_automation_suggester.generate_suggestions; no inference runs at startup."
+            )
+        elif self._attr_native_value == PROVIDER_STATUS_CONNECTED:
+            status_detail = "Last generation request succeeded."
+        else:
+            status_detail = str(data.get("last_error") or "Last generation request failed.")
+
         self._attr_extra_state_attributes = {
+            "status_detail": status_detail,
             "last_error_message": data.get("last_error", None),
             "last_attempted_update": data.get("last_update"),
             "provider": data.get("provider", self._provider_name),

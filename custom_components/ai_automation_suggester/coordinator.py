@@ -15,6 +15,7 @@ from typing import Any
 import aiohttp
 import anyio
 import yaml
+from homeassistant import const as ha_const
 from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import (
@@ -29,9 +30,22 @@ from homeassistant.helpers import (
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
+try:
+    from homeassistant.helpers import floor_registry as fr
+except ImportError:  # pragma: no cover - older HA / lightweight stubs
+    fr = None  # type: ignore[assignment]
+
+try:
+    from homeassistant.helpers import label_registry as lr
+except ImportError:  # pragma: no cover - older HA / lightweight stubs
+    lr = None  # type: ignore[assignment]
+
 from .const import (
     CONF_ANTHROPIC_API_KEY,
     CONF_ANTHROPIC_MODEL,
+    CONF_ATLASCLOUD_API_KEY,
+    CONF_ATLASCLOUD_MODEL,
+    CONF_ATLASCLOUD_TEMPERATURE,
     CONF_CHEAPERINFERENCE_API_KEY,
     CONF_CHEAPERINFERENCE_MODEL,
     CONF_CHEAPERINFERENCE_REASONING_MAX_TOKENS,
@@ -95,6 +109,9 @@ from .const import (
     CONF_OPENROUTER_MODEL,
     CONF_OPENROUTER_REASONING_MAX_TOKENS,
     CONF_OPENROUTER_TEMPERATURE,
+    CONF_OPPER_API_KEY,
+    CONF_OPPER_MODEL,
+    CONF_OPPER_TEMPERATURE,
     CONF_PERPLEXITY_API_KEY,
     CONF_PERPLEXITY_MODEL,
     CONF_PERPLEXITY_TEMPERATURE,
@@ -104,6 +121,9 @@ from .const import (
     CONF_REQUESTY_MODEL,
     CONF_REQUESTY_REASONING_MAX_TOKENS,
     CONF_REQUESTY_TEMPERATURE,
+    CONF_RUNCRATE_API_KEY,
+    CONF_RUNCRATE_MODEL,
+    CONF_RUNCRATE_TEMPERATURE,
     DEFAULT_HISTORY_RETENTION,
     DEFAULT_MAX_TOKENS,
     DEFAULT_MODELS,
@@ -112,14 +132,17 @@ from .const import (
     DEFAULT_TEMPERATURE,
     DOMAIN,
     ENDPOINT_ANTHROPIC,
+    ENDPOINT_ATLASCLOUD,
     ENDPOINT_CHEAPERINFERENCE,
     ENDPOINT_GROQ,
     ENDPOINT_LOCALAI,
     ENDPOINT_MISTRAL,
     ENDPOINT_OPENAI,
     ENDPOINT_OPENROUTER,
+    ENDPOINT_OPPER,
     ENDPOINT_PERPLEXITY,
     ENDPOINT_REQUESTY,
+    ENDPOINT_RUNCRATE,
     MINIMAX_BASE_URLS,
     VERSION_ANTHROPIC,
 )
@@ -146,19 +169,59 @@ from .suggestions import (
 _LOGGER = logging.getLogger(__name__)
 
 RAW_RESPONSE_LOG_LIMIT = 50_000
+_SENSITIVE_ATTR_KEYS = frozenset(
+    {"access_token", "api_key", "authorization", "client_secret", "password", "secret", "token", "webhook_id"}
+)
 
 SYSTEM_PROMPT = """You are an AI assistant that generates Home Assistant automations
-based on entities, areas and devices, and suggests improvements to existing automations.
+based on entities, areas, floors, labels, and devices, and suggests improvements to existing automations.
 
 For each entity:
-1. Understand its function and context.
-2. Consider its current state and attributes.
-3. Suggest context-aware automations or tweaks, including real entity_ids.
+1. Understand its function, state, attributes, and placement.
+2. Suggest context-aware automations or tweaks referencing real entity_ids.
 
-If asked to focus on a theme (energy saving, presence lighting, etc.), integrate it.
-Also review existing automations and propose improvements.
-If you see a lot of text in a different language, focus on it for a translation for your output.
+Integrate any requested theme, review existing automations, and match the household language when evident.
 """
+
+
+def _parse_ha_version(raw_version: Any) -> tuple[int, int] | None:
+    if not isinstance(raw_version, str):
+        return None
+    parts = raw_version.strip().split(".")
+    if len(parts) < 2:
+        return None
+    try:
+        return int(parts[0]), int(parts[1])
+    except ValueError:
+        return None
+
+
+def _yaml_syntax_instruction(raw_version: Any) -> str:
+    parsed = _parse_ha_version(raw_version)
+    if parsed is not None and parsed < (2024, 10):
+        return (
+            "Use Home Assistant 2024 YAML compatible with this instance: "
+            "trigger/condition/action keys with platform and service."
+        )
+    if parsed is not None and parsed < (2026, 11):
+        return (
+            "Use modern Home Assistant YAML: plural triggers/conditions/actions keys "
+            "and trigger/action keys (not platform/service)."
+        )
+    return (
+        "Use modern Home Assistant 2026.12 YAML: plural triggers/conditions/actions keys, "
+        "trigger/action keys (not platform/service), target selectors (with optional exclude "
+        "blocks), and purpose-specific triggers such as button.pressed/button.held where supported."
+    )
+
+
+def _resolve_ha_version(hass: HomeAssistant) -> Any:
+    config = getattr(hass, "config", None)
+    return getattr(config, "version", None) or getattr(ha_const, "__version__", None)
+
+
+def _default_system_prompt(hass: HomeAssistant) -> str:
+    return f"{SYSTEM_PROMPT.rstrip()}\n\n{_yaml_syntax_instruction(_resolve_ha_version(hass))}\n"
 
 
 @dataclass(frozen=True)
@@ -183,7 +246,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
         self._last_error: str | None = None
         self._last_response_metadata: dict[str, Any] = {}
 
-        self.SYSTEM_PROMPT = SYSTEM_PROMPT
+        self.SYSTEM_PROMPT = _default_system_prompt(hass)
         self.scan_all = False
         self.selected_domains: list[str] = []
         self.excluded_domains: list[str] = self._opt_list(CONF_EXCLUDED_DOMAINS)
@@ -231,6 +294,8 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
         self.device_registry: dr.DeviceRegistry = dr.async_get(hass)
         self.entity_registry: er.EntityRegistry = er.async_get(hass)
         self.area_registry: ar.AreaRegistry = ar.async_get(hass)
+        self.floor_registry = fr.async_get(hass) if fr and hasattr(fr, "async_get") else None
+        self.label_registry = lr.async_get(hass) if lr and hasattr(lr, "async_get") else None
 
     def _opt(self, key: str, default=None):
         """Return entry option, then setup data, then default."""
@@ -288,6 +353,9 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Requesty": CONF_REQUESTY_MODEL,
             "MiniMax": CONF_MINIMAX_MODEL,
             "Cheaper Inference": CONF_CHEAPERINFERENCE_MODEL,
+            "Opper": CONF_OPPER_MODEL,
+            "Runcrate": CONF_RUNCRATE_MODEL,
+            "Atlas Cloud": CONF_ATLASCLOUD_MODEL,
             "OpenAI Azure": CONF_OPENAI_AZURE_DEPLOYMENT_ID,
             "Generic OpenAI": CONF_GENERIC_OPENAI_MODEL,
             "LiteLLM": CONF_LITELLM_MODEL,
@@ -328,7 +396,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             }
             try:
                 persistent_prompt = str(self._opt(CONF_CUSTOM_SYSTEM_PROMPT, "") or "").strip()
-                prompt_parts = [SYSTEM_PROMPT]
+                prompt_parts = [_default_system_prompt(self.hass)]
                 if persistent_prompt:
                     prompt_parts.append(f"Persistent user instructions:\n{persistent_prompt}")
                 if custom_prompt:
@@ -382,6 +450,8 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
                     {
                         "suggestion_history": history,
                         "suggestion_count": len(history),
+                        "last_run_suggestions": [],
+                        "last_run_entities_processed": [],
                         "provider": provider,
                         "model": model,
                         "warnings": warnings,
@@ -433,6 +503,8 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
                     "suggestion": latest,
                     "suggestion_history": history,
                     "suggestion_count": len(history),
+                    "last_run_suggestions": parsed,
+                    "last_run_entities_processed": list(prompt_result.entity_ids),
                     "description": latest.get("description"),
                     "yaml_block": latest.get("yamlCode"),
                     "last_update": now,
@@ -632,34 +704,102 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
 
         for entity_id, meta in sampled_entities:
             domain = entity_id.split(".", 1)[0]
-            attr_str = str(meta["attributes"])
+            raw_attrs = meta["attributes"]
+            if isinstance(raw_attrs, dict):
+                safe_attrs = {
+                    k: "[REDACTED]" if str(k).lower() in _SENSITIVE_ATTR_KEYS else v
+                    for k, v in raw_attrs.items()
+                }
+            else:
+                safe_attrs = raw_attrs
+            attr_str = redact_credentials(str(safe_attrs))
             if len(attr_str) > max_attr:
                 attr_str = f"{attr_str[:max_attr]}...(truncated)"
                 attribute_truncations += 1
 
-            entity_entry = self.entity_registry.async_get(entity_id)
+            entity_entry = self.entity_registry.async_get(entity_id) if self.entity_registry else None
             device_entry = (
                 self.device_registry.async_get(entity_entry.device_id)
-                if entity_entry and entity_entry.device_id
+                if entity_entry and entity_entry.device_id and self.device_registry
                 else None
             )
             area_id = entity_entry.area_id if entity_entry and entity_entry.area_id else None
             if not area_id and device_entry:
                 area_id = device_entry.area_id
             area_name = "Unknown Area"
-            if area_id:
+            floor_id: str | None = None
+            floor_name: str | None = None
+            if area_id and self.area_registry:
                 area_entry = self.area_registry.async_get_area(area_id)
                 if area_entry:
                     area_name = area_entry.name
+                    floor_id = getattr(area_entry, "floor_id", None)
+                    if floor_id and self.floor_registry and hasattr(
+                        self.floor_registry, "async_get_floor"
+                    ):
+                        floor_entry = self.floor_registry.async_get_floor(floor_id)
+                        floor_name = getattr(floor_entry, "name", None) or floor_id
 
+            display_name = str(meta["friendly_name"])
+            if display_name == entity_id:
+                entity_label = (
+                    (getattr(entity_entry, "name", None) or getattr(entity_entry, "original_name", None))
+                    if entity_entry
+                    else None
+                )
+                device_label = (
+                    (getattr(device_entry, "name_by_user", None) or getattr(device_entry, "name", None))
+                    if device_entry
+                    else None
+                )
+                has_entity_name = getattr(entity_entry, "has_entity_name", None) if entity_entry else None
+                if device_label and entity_label and has_entity_name is not False:
+                    display_name = (
+                        str(entity_label)
+                        if str(entity_label).lower().startswith(str(device_label).lower())
+                        else f"{device_label} {entity_label}"
+                    )
+                elif entity_label or device_label:
+                    display_name = str(entity_label or device_label)
+
+            raw_labels: set[str] = set()
+            if entity_entry and getattr(entity_entry, "labels", None):
+                raw_labels.update(str(item) for item in entity_entry.labels if item)
+            if device_entry and getattr(device_entry, "labels", None):
+                raw_labels.update(str(item) for item in device_entry.labels if item)
+            label_entries: list[str] = []
+            for label_id in sorted(raw_labels):
+                if self.label_registry and hasattr(self.label_registry, "async_get_label"):
+                    label_entry = self.label_registry.async_get_label(label_id)
+                    resolved_label = str(getattr(label_entry, "name", None) or label_id)
+                    label_entries.append(
+                        f"{resolved_label} ({label_id})" if resolved_label != label_id else label_id
+                    )
+                else:
+                    label_entries.append(label_id)
+
+            area_line = (
+                f"{area_name} (area_id: {area_id})"
+                if area_id and area_name != "Unknown Area"
+                else area_name
+            )
             block = (
                 f"Entity: {entity_id}\n"
-                f"Friendly Name: {meta['friendly_name']}\n"
+                f"Friendly Name: {display_name}\n"
                 f"Domain: {domain}\n"
                 f"State: {meta['state']}\n"
                 f"Attributes: {attr_str}\n"
-                f"Area: {area_name}\n"
+                f"Area: {area_line}\n"
             )
+            if floor_name:
+                floor_line = (
+                    f"{floor_name} (floor_id: {floor_id})"
+                    if floor_id and floor_name != floor_id
+                    else floor_name
+                )
+                block += f"Floor: {floor_line}\n"
+            if label_entries:
+                block += f"Labels: {', '.join(label_entries)}\n"
             if device_entry:
                 block += (
                     "Device Info:\n"
@@ -671,10 +811,10 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             block += f"Last Changed: {meta['last_changed']}\nLast Updated: {meta['last_updated']}\n---\n"
             compact_block = (
                 f"Entity: {entity_id}\n"
-                f"Friendly Name: {meta['friendly_name']}\n"
+                f"Friendly Name: {display_name}\n"
                 f"Domain: {domain}\n"
                 f"State: {meta['state']}\n"
-                f"Area: {area_name}\n"
+                f"Area: {area_line}\n"
                 "---\n"
             )
             entity_blocks.append((entity_id, block, compact_block))
@@ -925,6 +1065,9 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Requesty": self._requesty,
             "MiniMax": self._minimax,
             "Cheaper Inference": self._cheaperinference,
+            "Opper": self._opper,
+            "Runcrate": self._runcrate,
+            "Atlas Cloud": self._atlascloud,
             "OpenAI Azure": self._openai_azure,
             "Generic OpenAI": self._generic_openai,
             "LiteLLM": self._litellm,
@@ -1441,6 +1584,63 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             provider_label="Cheaper Inference",
         )
         return self._extract_chat_content(response, "Cheaper Inference") if response else None
+
+    async def _opper(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_OPPER_API_KEY)
+        if not api_key:
+            raise ValueError("Opper API key not configured")
+        model = self._current_model("Opper")
+        body = self._openai_compatible_body(
+            provider="Opper",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_OPPER_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_OPPER,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="Opper",
+        )
+        return self._extract_chat_content(response, "Opper") if response else None
+
+    async def _runcrate(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_RUNCRATE_API_KEY)
+        if not api_key:
+            raise ValueError("Runcrate API key not configured")
+        model = self._current_model("Runcrate")
+        body = self._openai_compatible_body(
+            provider="Runcrate",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_RUNCRATE_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_RUNCRATE,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="Runcrate",
+        )
+        return self._extract_chat_content(response, "Runcrate") if response else None
+
+    async def _atlascloud(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_ATLASCLOUD_API_KEY)
+        if not api_key:
+            raise ValueError("Atlas Cloud API key not configured")
+        model = self._current_model("Atlas Cloud")
+        body = self._openai_compatible_body(
+            provider="Atlas Cloud",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_ATLASCLOUD_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_ATLASCLOUD,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="Atlas Cloud",
+        )
+        return self._extract_chat_content(response, "Atlas Cloud") if response else None
 
     async def _minimax(self, prompt: str) -> str | None:
         api_key = self._opt(CONF_MINIMAX_API_KEY)
