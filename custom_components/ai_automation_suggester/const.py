@@ -139,6 +139,11 @@ CONF_OPPER_API_KEY = "opper_api_key"
 CONF_OPPER_MODEL = "opper_model"
 CONF_OPPER_TEMPERATURE = "opper_temperature"
 
+# Runcrate
+CONF_RUNCRATE_API_KEY = "runcrate_api_key"
+CONF_RUNCRATE_MODEL = "runcrate_model"
+CONF_RUNCRATE_TEMPERATURE = "runcrate_temperature"
+
 # Generic OpenAI
 CONF_GENERIC_OPENAI_ENDPOINT = "generic_openai_api_endpoint"
 CONF_GENERIC_OPENAI_API_KEY = "generic_openai_api_key"
@@ -172,6 +177,7 @@ DEFAULT_MODELS = {
     "MiniMax": "MiniMax-M3.1-Flash",
     "Cheaper Inference": "gpt-5.4-mini",
     "Opper": "claude-sonnet-4-6",
+    "Runcrate": "deepseek-ai/DeepSeek-V4.1-Flash",
     "Generic OpenAI": "gpt-4o-mini",
     "LiteLLM": "openai/gpt-4o-mini",
 }
@@ -213,6 +219,7 @@ MINIMAX_BASE_URLS = [
 ]
 ENDPOINT_CHEAPERINFERENCE = "https://api.cheaperinference.com/v1/chat/completions"
 ENDPOINT_OPPER = "https://api.opper.ai/v3/compat/chat/completions"
+ENDPOINT_RUNCRATE = "https://api.runcrate.ai/v1/chat/completions"
 
 
 # ─────────────────────────────────────────────────────────────

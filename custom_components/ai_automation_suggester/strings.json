@@ -159,6 +159,16 @@
           "max_output_tokens": "Max Output Tokens"
         }
       },
+      "runcrate": {
+        "title": "Configure Runcrate",
+        "data": {
+          "runcrate_api_key": "Runcrate API Key",
+          "runcrate_model": "Runcrate Model",
+          "runcrate_temperature": "Temperature",
+          "max_input_tokens": "Max Input Tokens",
+          "max_output_tokens": "Max Output Tokens"
+        }
+      },
       "openai_azure": {
         "title": "Configure OpenAI Azure",
         "data": {
@@ -263,6 +273,9 @@
           "opper_api_key": "Opper API Key",
           "opper_model": "Opper Model",
           "opper_temperature": "Temperature (Opper)",
+          "runcrate_api_key": "Runcrate API Key",
+          "runcrate_model": "Runcrate Model",
+          "runcrate_temperature": "Temperature (Runcrate)",
           "openai_azure_api_key": "Azure OpenAI API Key",
           "openai_azure_deployment_id": "Azure Deployment ID",
           "openai_azure_endpoint": "Azure Endpoint",
