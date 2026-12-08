@@ -24,6 +24,7 @@ from homeassistant.helpers.update_coordinator import (
 from .const import (
     CONF_ANTHROPIC_MODEL,
     CONF_ATLASCLOUD_MODEL,
+    CONF_WORLDROUTER_MODEL,
     CONF_CHEAPERINFERENCE_MODEL,
     CONF_CUSTOM_OPENAI_MODEL,
     CONF_GENERIC_OPENAI_MODEL,
@@ -82,6 +83,7 @@ PROVIDER_TO_MODEL_KEY_MAP: dict[str, str] = {
     "Opper": CONF_OPPER_MODEL,
     "Runcrate": CONF_RUNCRATE_MODEL,
     "Atlas Cloud": CONF_ATLASCLOUD_MODEL,
+    "WorldRouter": CONF_WORLDROUTER_MODEL,
     "OpenAI Azure": CONF_OPENAI_AZURE_DEPLOYMENT_ID,
     "Generic OpenAI": CONF_GENERIC_OPENAI_MODEL,
     "LiteLLM": CONF_LITELLM_MODEL,
