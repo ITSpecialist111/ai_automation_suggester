@@ -696,6 +696,7 @@ def test_http_provider_failure_is_reported_without_retrying(monkeypatch):
     [
         (None, None, "MiniMax-M3.1-Flash"),
         ("MiniMax-M3.1-Flash", None, "MiniMax-M3.1-Flash"),
+        ("MiniMax-M4", None, "MiniMax-M4"),
         ("MiniMax-M3", None, "MiniMax-M3"),
         ("MiniMax-M2.7", None, "MiniMax-M2.7"),
         ("custom-deployment", None, "custom-deployment"),
