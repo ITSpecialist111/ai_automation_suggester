@@ -138,6 +138,16 @@
           "max_output_tokens": "Max Output Tokens"
         }
       },
+      "atlara": {
+        "title": "Configure Atlara",
+        "data": {
+          "atlara_api_key": "Atlara API Key",
+          "atlara_model": "Atlara Model",
+          "atlara_temperature": "Temperature",
+          "max_input_tokens": "Max Input Tokens",
+          "max_output_tokens": "Max Output Tokens"
+        }
+      },
       "atlascloud": {
         "title": "Configure Atlas Cloud",
         "data": {
@@ -289,6 +299,9 @@
           "atlascloud_api_key": "Atlas Cloud API Key",
           "atlascloud_model": "Atlas Cloud Model",
           "atlascloud_temperature": "Temperature (Atlas Cloud)",
+          "atlara_api_key": "Atlara API Key",
+          "atlara_model": "Atlara Model",
+          "atlara_temperature": "Temperature (Atlara)",
           "openai_azure_api_key": "Azure OpenAI API Key",
           "openai_azure_deployment_id": "Azure Deployment ID",
           "openai_azure_endpoint": "Azure Endpoint",

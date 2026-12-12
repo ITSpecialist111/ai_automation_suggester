@@ -43,6 +43,9 @@ except ImportError:  # pragma: no cover - older HA / lightweight stubs
 from .const import (
     CONF_ANTHROPIC_API_KEY,
     CONF_ANTHROPIC_MODEL,
+    CONF_ATLARA_API_KEY,
+    CONF_ATLARA_MODEL,
+    CONF_ATLARA_TEMPERATURE,
     CONF_ATLASCLOUD_API_KEY,
     CONF_ATLASCLOUD_MODEL,
     CONF_ATLASCLOUD_TEMPERATURE,
@@ -132,6 +135,7 @@ from .const import (
     DEFAULT_TEMPERATURE,
     DOMAIN,
     ENDPOINT_ANTHROPIC,
+    ENDPOINT_ATLARA,
     ENDPOINT_ATLASCLOUD,
     ENDPOINT_CHEAPERINFERENCE,
     ENDPOINT_GROQ,
@@ -356,6 +360,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Opper": CONF_OPPER_MODEL,
             "Runcrate": CONF_RUNCRATE_MODEL,
             "Atlas Cloud": CONF_ATLASCLOUD_MODEL,
+            "Atlara": CONF_ATLARA_MODEL,
             "OpenAI Azure": CONF_OPENAI_AZURE_DEPLOYMENT_ID,
             "Generic OpenAI": CONF_GENERIC_OPENAI_MODEL,
             "LiteLLM": CONF_LITELLM_MODEL,
@@ -1068,6 +1073,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Opper": self._opper,
             "Runcrate": self._runcrate,
             "Atlas Cloud": self._atlascloud,
+            "Atlara": self._atlara,
             "OpenAI Azure": self._openai_azure,
             "Generic OpenAI": self._generic_openai,
             "LiteLLM": self._litellm,
@@ -1641,6 +1647,25 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             provider_label="Atlas Cloud",
         )
         return self._extract_chat_content(response, "Atlas Cloud") if response else None
+
+    async def _atlara(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_ATLARA_API_KEY)
+        if not api_key:
+            raise ValueError("Atlara API key not configured")
+        model = self._current_model("Atlara")
+        body = self._openai_compatible_body(
+            provider="Atlara",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_ATLARA_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_ATLARA,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="Atlara",
+        )
+        return self._extract_chat_content(response, "Atlara") if response else None
 
     async def _minimax(self, prompt: str) -> str | None:
         api_key = self._opt(CONF_MINIMAX_API_KEY)

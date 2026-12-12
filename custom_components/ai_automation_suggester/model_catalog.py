@@ -680,6 +680,38 @@ PROVIDER_CATALOGS: dict[str, ProviderCatalog] = {
         True,
         "https://api.atlascloud.ai/v1/models",
     ),
+    "Atlara": ProviderCatalog(
+        "Atlara",
+        "DeepSeek-V4.1-Flash",
+        (
+            ModelCapabilities(
+                "DeepSeek-V4.1-Flash",
+                "DeepSeek V4.1 Flash via Atlara",
+                context_window=1_000_000,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "GLM-5.3",
+                "GLM 5.3 via Atlara",
+                context_window=1_000_000,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "qwen/qwen3.8-27b",
+                "Qwen3.8 27B via Atlara",
+                context_window=256_000,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+        ),
+        True,
+        "https://api.atlara.ai/v1/models",
+    ),
     "LiteLLM": ProviderCatalog(
         "LiteLLM",
         "openai/gpt-4o-mini",
@@ -738,6 +770,7 @@ def get_model_capabilities(provider: str, model: str | None) -> ModelCapabilitie
                 "Opper",
                 "Runcrate",
                 "Atlas Cloud",
+                "Atlara",
                 "LiteLLM",
             }
             and is_openai_reasoning_family(openai_name)
