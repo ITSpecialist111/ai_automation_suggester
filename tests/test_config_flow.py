@@ -135,3 +135,18 @@ def test_atlascloud_setup_and_options_preserve_custom_models():
     form = asyncio.run(flow.async_step_init())
     result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
     assert result["data"]["atlascloud_model"] == "zai-org/glm-5.2"
+
+
+def test_hopscotch_setup_and_options_preserve_custom_models():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "Hopscotch"}))
+    defaults = setup["data_schema"]({"hopscotch_api_key": "test-key"})
+    assert defaults["hopscotch_model"] == "z-ai/glm-5.3"
+    entry = SimpleNamespace(
+        data={"provider": "Hopscotch", "hopscotch_api_key": "test-key"},
+        options={"hopscotch_model": "google-aistudio/gemini-4-neon", "hopscotch_temperature": 0.4},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["hopscotch_model"] == "google-aistudio/gemini-4-neon"
+    assert result["data"]["hopscotch_temperature"] == 0.4

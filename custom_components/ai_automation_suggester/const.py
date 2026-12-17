@@ -133,6 +133,11 @@ CONF_ATLASCLOUD_API_KEY = "atlascloud_api_key"
 CONF_ATLASCLOUD_MODEL = "atlascloud_model"
 CONF_ATLASCLOUD_TEMPERATURE = "atlascloud_temperature"
 
+# Hopscotch
+CONF_HOPSCOTCH_API_KEY = "hopscotch_api_key"
+CONF_HOPSCOTCH_MODEL = "hopscotch_model"
+CONF_HOPSCOTCH_TEMPERATURE = "hopscotch_temperature"
+
 # Cheaper Inference
 CONF_CHEAPERINFERENCE_API_KEY = "cheaperinference_api_key"
 CONF_CHEAPERINFERENCE_MODEL = "cheaperinference_model"
@@ -184,6 +189,7 @@ DEFAULT_MODELS = {
     "Opper": "claude-sonnet-4-6",
     "Runcrate": "deepseek-ai/DeepSeek-V4.1-Flash",
     "Atlas Cloud": "deepseek-ai/deepseek-v4-flash",
+    "Hopscotch": "z-ai/glm-5.3",
     "Generic OpenAI": "gpt-4o-mini",
     "LiteLLM": "openai/gpt-4o-mini",
 }
@@ -227,6 +233,7 @@ ENDPOINT_CHEAPERINFERENCE = "https://api.cheaperinference.com/v1/chat/completion
 ENDPOINT_OPPER = "https://api.opper.ai/v3/compat/chat/completions"
 ENDPOINT_RUNCRATE = "https://api.runcrate.ai/v1/chat/completions"
 ENDPOINT_ATLASCLOUD = "https://api.atlascloud.ai/v1/chat/completions"
+ENDPOINT_HOPSCOTCH = "https://api.hopscotchlabs.ai/v1/chat/completions"
 
 
 # ─────────────────────────────────────────────────────────────
