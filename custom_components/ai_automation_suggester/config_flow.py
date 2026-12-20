@@ -43,6 +43,9 @@ from .const import (
     CONF_GROQ_MODEL,
     CONF_GROQ_TEMPERATURE,
     CONF_HISTORY_RETENTION,
+    CONF_HOPSCOTCH_API_KEY,
+    CONF_HOPSCOTCH_MODEL,
+    CONF_HOPSCOTCH_TEMPERATURE,
     CONF_LITELLM_API_BASE,
     CONF_LITELLM_API_KEY,
     CONF_LITELLM_MODEL,
@@ -316,6 +319,16 @@ class ProviderValidator:
         except Exception as err:
             return sanitize_provider_error(err)
 
+    async def validate_hopscotch(self, api_key: str) -> str | None:
+        hdr = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+        try:
+            async with self.session.get(
+                "https://api.hopscotchlabs.ai/v1/models", headers=hdr, timeout=self.timeout
+            ) as response:
+                return await self._response_error(response)
+        except Exception as err:
+            return sanitize_provider_error(err)
+
     async def validate_minimax(self, api_key: str, base_url: str) -> str | None:
         hdr = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
         try:
@@ -375,6 +388,7 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "Opper": self.async_step_opper,
                 "Runcrate": self.async_step_runcrate,
                 "Atlas Cloud": self.async_step_atlascloud,
+                "Hopscotch": self.async_step_hopscotch,
                 "OpenAI Azure": self.async_step_openai_azure,
                 "Generic OpenAI": self.async_step_generic_openai,
                 "LiteLLM": self.async_step_litellm,
@@ -405,6 +419,7 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             "Opper",
                             "Runcrate",
                             "Atlas Cloud",
+                            "Hopscotch",
                         ]
                     )
                 }
@@ -850,6 +865,28 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             user_input,
         )
 
+    async def async_step_hopscotch(self, user_input=None):
+        async def _v(ui):
+            return await self.validator.validate_hopscotch(ui[CONF_HOPSCOTCH_API_KEY])
+
+        schema = {
+            vol.Required(CONF_HOPSCOTCH_API_KEY): TextSelector(TextSelectorConfig(type="password")),
+            vol.Optional(CONF_HOPSCOTCH_MODEL, default=DEFAULT_MODELS["Hopscotch"]): str,
+            vol.Optional(CONF_HOPSCOTCH_TEMPERATURE, default=DEFAULT_TEMPERATURE): vol.All(
+                vol.Coerce(float), vol.Range(min=0.0, max=2.0)
+            ),
+        }
+        self._add_token_fields(schema)
+        return await self._provider_form(
+            "hopscotch",
+            vol.Schema(schema),
+            _v,
+            "AI Automation Suggester (Hopscotch)",
+            {},
+            {},
+            user_input,
+        )
+
     async def async_step_openai_azure(self, user_input=None):
         async def _v(ui):
             if not ui.get(CONF_OPENAI_AZURE_API_KEY) or not ui.get(CONF_OPENAI_AZURE_DEPLOYMENT_ID) or not ui.get(CONF_OPENAI_AZURE_API_VERSION):
@@ -1055,6 +1092,10 @@ class AIAutomationOptionsFlowHandler(config_entries.OptionsFlow):
             schema[vol.Optional(CONF_ATLASCLOUD_API_KEY, default=self._get_option(CONF_ATLASCLOUD_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
             schema[vol.Optional(CONF_ATLASCLOUD_MODEL, default=self._get_option(CONF_ATLASCLOUD_MODEL, DEFAULT_MODELS["Atlas Cloud"]))] = str
             schema[vol.Optional(CONF_ATLASCLOUD_TEMPERATURE, default=self._get_option(CONF_ATLASCLOUD_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
+        elif provider == "Hopscotch":
+            schema[vol.Optional(CONF_HOPSCOTCH_API_KEY, default=self._get_option(CONF_HOPSCOTCH_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
+            schema[vol.Optional(CONF_HOPSCOTCH_MODEL, default=self._get_option(CONF_HOPSCOTCH_MODEL, DEFAULT_MODELS["Hopscotch"]))] = str
+            schema[vol.Optional(CONF_HOPSCOTCH_TEMPERATURE, default=self._get_option(CONF_HOPSCOTCH_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
         elif provider == "OpenAI Azure":
             schema[vol.Optional(CONF_OPENAI_AZURE_API_KEY, default=self._get_option(CONF_OPENAI_AZURE_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
             schema[vol.Optional(CONF_OPENAI_AZURE_ENDPOINT, default=self._get_option(CONF_OPENAI_AZURE_ENDPOINT))] = str

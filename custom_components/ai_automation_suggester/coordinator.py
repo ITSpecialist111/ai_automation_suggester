@@ -69,6 +69,9 @@ from .const import (
     CONF_GROQ_MODEL,
     CONF_GROQ_TEMPERATURE,
     CONF_HISTORY_RETENTION,
+    CONF_HOPSCOTCH_API_KEY,
+    CONF_HOPSCOTCH_MODEL,
+    CONF_HOPSCOTCH_TEMPERATURE,
     CONF_LITELLM_API_BASE,
     CONF_LITELLM_API_KEY,
     CONF_LITELLM_MODEL,
@@ -135,6 +138,7 @@ from .const import (
     ENDPOINT_ATLASCLOUD,
     ENDPOINT_CHEAPERINFERENCE,
     ENDPOINT_GROQ,
+    ENDPOINT_HOPSCOTCH,
     ENDPOINT_LOCALAI,
     ENDPOINT_MISTRAL,
     ENDPOINT_OPENAI,
@@ -356,6 +360,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Opper": CONF_OPPER_MODEL,
             "Runcrate": CONF_RUNCRATE_MODEL,
             "Atlas Cloud": CONF_ATLASCLOUD_MODEL,
+            "Hopscotch": CONF_HOPSCOTCH_MODEL,
             "OpenAI Azure": CONF_OPENAI_AZURE_DEPLOYMENT_ID,
             "Generic OpenAI": CONF_GENERIC_OPENAI_MODEL,
             "LiteLLM": CONF_LITELLM_MODEL,
@@ -1068,6 +1073,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Opper": self._opper,
             "Runcrate": self._runcrate,
             "Atlas Cloud": self._atlascloud,
+            "Hopscotch": self._hopscotch,
             "OpenAI Azure": self._openai_azure,
             "Generic OpenAI": self._generic_openai,
             "LiteLLM": self._litellm,
@@ -1641,6 +1647,25 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             provider_label="Atlas Cloud",
         )
         return self._extract_chat_content(response, "Atlas Cloud") if response else None
+
+    async def _hopscotch(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_HOPSCOTCH_API_KEY)
+        if not api_key:
+            raise ValueError("Hopscotch API key not configured")
+        model = self._current_model("Hopscotch")
+        body = self._openai_compatible_body(
+            provider="Hopscotch",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_HOPSCOTCH_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_HOPSCOTCH,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="Hopscotch",
+        )
+        return self._extract_chat_content(response, "Hopscotch") if response else None
 
     async def _minimax(self, prompt: str) -> str | None:
         api_key = self._opt(CONF_MINIMAX_API_KEY)

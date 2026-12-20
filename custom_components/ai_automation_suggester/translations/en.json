@@ -148,6 +148,16 @@
           "max_output_tokens": "Max Output Tokens"
         }
       },
+      "hopscotch": {
+        "title": "Configure Hopscotch",
+        "data": {
+          "hopscotch_api_key": "Hopscotch API Key",
+          "hopscotch_model": "Hopscotch Model",
+          "hopscotch_temperature": "Temperature",
+          "max_input_tokens": "Max Input Tokens",
+          "max_output_tokens": "Max Output Tokens"
+        }
+      },
       "cheaperinference": {
         "title": "Configure Cheaper Inference",
         "data": {
@@ -289,6 +299,9 @@
           "atlascloud_api_key": "Atlas Cloud API Key",
           "atlascloud_model": "Atlas Cloud Model",
           "atlascloud_temperature": "Temperature (Atlas Cloud)",
+          "hopscotch_api_key": "Hopscotch API Key",
+          "hopscotch_model": "Hopscotch Model",
+          "hopscotch_temperature": "Temperature (Hopscotch)",
           "openai_azure_api_key": "Azure OpenAI API Key",
           "openai_azure_deployment_id": "Azure Deployment ID",
           "openai_azure_endpoint": "Azure Endpoint",
