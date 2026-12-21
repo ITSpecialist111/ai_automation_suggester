@@ -116,6 +116,9 @@ from .const import (
     CONF_PERPLEXITY_MODEL,
     CONF_PERPLEXITY_TEMPERATURE,
     CONF_PROVIDER,
+    CONF_RAPIDMLX_BASE_URL,
+    CONF_RAPIDMLX_MODEL,
+    CONF_RAPIDMLX_TEMPERATURE,
     CONF_REQUEST_TIMEOUT,
     CONF_REQUESTY_API_KEY,
     CONF_REQUESTY_MODEL,
@@ -128,6 +131,7 @@ from .const import (
     DEFAULT_MAX_TOKENS,
     DEFAULT_MODELS,
     DEFAULT_OPENAI_REASONING_EFFORT,
+    DEFAULT_RAPIDMLX_BASE_URL,
     DEFAULT_REQUEST_TIMEOUT,
     DEFAULT_TEMPERATURE,
     DOMAIN,
@@ -356,6 +360,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Opper": CONF_OPPER_MODEL,
             "Runcrate": CONF_RUNCRATE_MODEL,
             "Atlas Cloud": CONF_ATLASCLOUD_MODEL,
+            "Rapid-MLX": CONF_RAPIDMLX_MODEL,
             "OpenAI Azure": CONF_OPENAI_AZURE_DEPLOYMENT_ID,
             "Generic OpenAI": CONF_GENERIC_OPENAI_MODEL,
             "LiteLLM": CONF_LITELLM_MODEL,
@@ -1068,6 +1073,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Opper": self._opper,
             "Runcrate": self._runcrate,
             "Atlas Cloud": self._atlascloud,
+            "Rapid-MLX": self._rapidmlx,
             "OpenAI Azure": self._openai_azure,
             "Generic OpenAI": self._generic_openai,
             "LiteLLM": self._litellm,
@@ -1641,6 +1647,20 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             provider_label="Atlas Cloud",
         )
         return self._extract_chat_content(response, "Atlas Cloud") if response else None
+
+    async def _rapidmlx(self, prompt: str) -> str | None:
+        endpoint = openai_chat_endpoint(self._opt(CONF_RAPIDMLX_BASE_URL, DEFAULT_RAPIDMLX_BASE_URL))
+        if not endpoint:
+            raise ValueError("Rapid-MLX base URL not configured")
+        model = self._current_model("Rapid-MLX")
+        body = self._openai_compatible_body(
+            provider="Rapid-MLX",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_RAPIDMLX_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(endpoint, body=body, provider_label="Rapid-MLX")
+        return self._extract_chat_content(response, "Rapid-MLX") if response else None
 
     async def _minimax(self, prompt: str) -> str | None:
         api_key = self._opt(CONF_MINIMAX_API_KEY)

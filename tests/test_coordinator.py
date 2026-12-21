@@ -590,6 +590,7 @@ def test_litellm_temperature_follows_model_capabilities(monkeypatch, model, send
     ("Runcrate", "runcrate", "zai-org/GLM-5.3-Flash", True),
     ("Atlas Cloud", "atlascloud", "deepseek-ai/deepseek-v4-flash", True),
     ("Atlas Cloud", "atlascloud", "qwen/qwen3.5-397b-a17b", True),
+    ("Rapid-MLX", "rapidmlx", "default", True),
     ("MiniMax", "minimax", "MiniMax-M3.1-Flash", True),
     ("MiniMax", "minimax", "MiniMax-M2.7", True),
 ])
@@ -631,6 +632,7 @@ def test_http_provider_smoke_generates_and_stores_suggestion(monkeypatch, provid
 
         app = web.Application()
         app.router.add_post("/chat/completions", handler)
+        app.router.add_post("/v1/chat/completions", handler)
         runner = web.AppRunner(app)
         await runner.setup()
         try:
@@ -638,6 +640,8 @@ def test_http_provider_smoke_generates_and_stores_suggestion(monkeypatch, provid
             base = f"http://127.0.0.1:{runner.addresses[0][1]}"
             if key == "minimax":
                 coordinator.entry.options["minimax_base_url"] = base
+            elif key == "rapidmlx":
+                coordinator.entry.options["rapidmlx_base_url"] = f"{base}/v1"
             else:
                 monkeypatch.setattr(coordinator_module, f"ENDPOINT_{key.upper()}", f"{base}/chat/completions")
             async with ClientSession() as session:

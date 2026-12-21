@@ -135,3 +135,19 @@ def test_atlascloud_setup_and_options_preserve_custom_models():
     form = asyncio.run(flow.async_step_init())
     result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
     assert result["data"]["atlascloud_model"] == "zai-org/glm-5.2"
+
+
+def test_rapidmlx_setup_is_keyless_and_options_preserve_server():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "Rapid-MLX"}))
+    defaults = setup["data_schema"]({})
+    assert defaults["rapidmlx_base_url"] == "http://localhost:8000/v1"
+    assert defaults["rapidmlx_model"] == "default"
+    entry = SimpleNamespace(
+        data={"provider": "Rapid-MLX", "rapidmlx_base_url": "http://mac-studio.local:8000/v1"},
+        options={"rapidmlx_model": "qwen3.5-4b-4bit"},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["rapidmlx_base_url"] == "http://mac-studio.local:8000/v1"
+    assert result["data"]["rapidmlx_model"] == "qwen3.5-4b-4bit"
