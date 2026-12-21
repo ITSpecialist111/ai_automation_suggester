@@ -348,6 +348,7 @@ PROVIDER_CATALOGS: dict[str, ProviderCatalog] = {
     ),
     "LocalAI": ProviderCatalog("LocalAI", "llama3", (), True),
     "Ollama": ProviderCatalog("Ollama", "llama3.1", (), True),
+    "Rapid-MLX": ProviderCatalog("Rapid-MLX", "default", (), True),
     "Custom OpenAI": ProviderCatalog("Custom OpenAI", "gpt-4o-mini", OPENAI_MODELS, True),
     "Generic OpenAI": ProviderCatalog("Generic OpenAI", "gpt-4o-mini", OPENAI_MODELS, True),
     "Mistral AI": ProviderCatalog(
