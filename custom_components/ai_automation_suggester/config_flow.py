@@ -97,6 +97,9 @@ from .const import (
     CONF_RUNCRATE_API_KEY,
     CONF_RUNCRATE_MODEL,
     CONF_RUNCRATE_TEMPERATURE,
+    CONF_TRUSTEDROUTER_API_KEY,
+    CONF_TRUSTEDROUTER_MODEL,
+    CONF_TRUSTEDROUTER_TEMPERATURE,
     CONFIG_VERSION,
     DEFAULT_HISTORY_RETENTION,
     DEFAULT_MAX_INPUT_TOKENS,
@@ -316,6 +319,19 @@ class ProviderValidator:
         except Exception as err:
             return sanitize_provider_error(err)
 
+    async def validate_trustedrouter(self, api_key: str) -> str | None:
+        hdr = {"content-type": "application/json", "X-Title": "AI Automation Suggester"}
+        if api_key:
+            hdr["Authorization"] = f"Bearer {api_key}"
+        try:
+            # /v1/models is public and accepts any key; /v1/key returns 401 for an invalid one.
+            async with self.session.get(
+                "https://api.trustedrouter.com/v1/key", headers=hdr, timeout=self.timeout
+            ) as response:
+                return await self._response_error(response)
+        except Exception as err:
+            return sanitize_provider_error(err)
+
     async def validate_minimax(self, api_key: str, base_url: str) -> str | None:
         hdr = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
         try:
@@ -375,6 +391,7 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "Opper": self.async_step_opper,
                 "Runcrate": self.async_step_runcrate,
                 "Atlas Cloud": self.async_step_atlascloud,
+                "TrustedRouter": self.async_step_trustedrouter,
                 "OpenAI Azure": self.async_step_openai_azure,
                 "Generic OpenAI": self.async_step_generic_openai,
                 "LiteLLM": self.async_step_litellm,
@@ -405,6 +422,7 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             "Opper",
                             "Runcrate",
                             "Atlas Cloud",
+                            "TrustedRouter",
                         ]
                     )
                 }
@@ -850,6 +868,30 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             user_input,
         )
 
+    async def async_step_trustedrouter(self, user_input=None):
+        async def _v(ui):
+            return await self.validator.validate_trustedrouter(ui[CONF_TRUSTEDROUTER_API_KEY])
+
+        schema = {
+            vol.Required(CONF_TRUSTEDROUTER_API_KEY): TextSelector(TextSelectorConfig(type="password")),
+            vol.Optional(
+                CONF_TRUSTEDROUTER_MODEL, default=DEFAULT_MODELS["TrustedRouter"]
+            ): str,
+            vol.Optional(
+                CONF_TRUSTEDROUTER_TEMPERATURE, default=DEFAULT_TEMPERATURE
+            ): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0)),
+        }
+        self._add_token_fields(schema)
+        return await self._provider_form(
+            "trustedrouter",
+            vol.Schema(schema),
+            _v,
+            "AI Automation Suggester (TrustedRouter)",
+            {},
+            {},
+            user_input,
+        )
+
     async def async_step_openai_azure(self, user_input=None):
         async def _v(ui):
             if not ui.get(CONF_OPENAI_AZURE_API_KEY) or not ui.get(CONF_OPENAI_AZURE_DEPLOYMENT_ID) or not ui.get(CONF_OPENAI_AZURE_API_VERSION):
@@ -1055,6 +1097,10 @@ class AIAutomationOptionsFlowHandler(config_entries.OptionsFlow):
             schema[vol.Optional(CONF_ATLASCLOUD_API_KEY, default=self._get_option(CONF_ATLASCLOUD_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
             schema[vol.Optional(CONF_ATLASCLOUD_MODEL, default=self._get_option(CONF_ATLASCLOUD_MODEL, DEFAULT_MODELS["Atlas Cloud"]))] = str
             schema[vol.Optional(CONF_ATLASCLOUD_TEMPERATURE, default=self._get_option(CONF_ATLASCLOUD_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
+        elif provider == "TrustedRouter":
+            schema[vol.Optional(CONF_TRUSTEDROUTER_API_KEY, default=self._get_option(CONF_TRUSTEDROUTER_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
+            schema[vol.Optional(CONF_TRUSTEDROUTER_MODEL, default=self._get_option(CONF_TRUSTEDROUTER_MODEL, DEFAULT_MODELS["TrustedRouter"]))] = str
+            schema[vol.Optional(CONF_TRUSTEDROUTER_TEMPERATURE, default=self._get_option(CONF_TRUSTEDROUTER_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
         elif provider == "OpenAI Azure":
             schema[vol.Optional(CONF_OPENAI_AZURE_API_KEY, default=self._get_option(CONF_OPENAI_AZURE_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
             schema[vol.Optional(CONF_OPENAI_AZURE_ENDPOINT, default=self._get_option(CONF_OPENAI_AZURE_ENDPOINT))] = str

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -11,6 +12,7 @@ import voluptuous as vol
 from custom_components.ai_automation_suggester.config_flow import (
     AIAutomationConfigFlow,
     AIAutomationOptionsFlowHandler,
+    ProviderValidator,
 )
 from custom_components.ai_automation_suggester.const import CONF_REQUEST_TIMEOUT, DEFAULT_REQUEST_TIMEOUT
 
@@ -135,3 +137,42 @@ def test_atlascloud_setup_and_options_preserve_custom_models():
     form = asyncio.run(flow.async_step_init())
     result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
     assert result["data"]["atlascloud_model"] == "zai-org/glm-5.2"
+
+
+def test_trustedrouter_setup_and_options_preserve_custom_models():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "TrustedRouter"}))
+    assert setup["data_schema"]({"trustedrouter_api_key": "test-key"})["trustedrouter_model"] == "deepseek/deepseek-v4-flash"
+    entry = SimpleNamespace(
+        data={"provider": "TrustedRouter", "trustedrouter_api_key": "test-key"},
+        options={"trustedrouter_model": "z-ai/glm-5.2"},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["trustedrouter_model"] == "z-ai/glm-5.2"
+
+
+def test_trustedrouter_validation_checks_the_key_endpoint(monkeypatch):
+    calls = []
+
+    class Response:
+        status = 401
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def text(self):
+            return "Invalid API key"
+
+    class Session:
+        def get(self, url, *, headers, timeout):
+            calls.append((url, headers["Authorization"], headers["X-Title"]))
+            return Response()
+
+    monkeypatch.setattr(sys.modules[ProviderValidator.__module__], "async_get_clientsession", lambda hass: Session())
+    error = asyncio.run(ProviderValidator(None).validate_trustedrouter("bad-key"))
+    assert error == "401 Invalid API key"
+    assert calls == [("https://api.trustedrouter.com/v1/key", "Bearer bad-key", "AI Automation Suggester")]
