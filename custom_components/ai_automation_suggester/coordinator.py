@@ -1661,7 +1661,11 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
         )
         response = await self._post_json(
             ENDPOINT_TRUSTEDROUTER,
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "X-Title": "AI Automation Suggester",
+            },
             body=body,
             provider_label="TrustedRouter",
         )

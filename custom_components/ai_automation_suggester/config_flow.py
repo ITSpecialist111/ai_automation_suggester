@@ -320,7 +320,7 @@ class ProviderValidator:
             return sanitize_provider_error(err)
 
     async def validate_trustedrouter(self, api_key: str) -> str | None:
-        hdr = {"content-type": "application/json"}
+        hdr = {"content-type": "application/json", "X-Title": "AI Automation Suggester"}
         if api_key:
             hdr["Authorization"] = f"Bearer {api_key}"
         try:

@@ -169,10 +169,10 @@ def test_trustedrouter_validation_checks_the_key_endpoint(monkeypatch):
 
     class Session:
         def get(self, url, *, headers, timeout):
-            calls.append((url, headers["Authorization"]))
+            calls.append((url, headers["Authorization"], headers["X-Title"]))
             return Response()
 
     monkeypatch.setattr(sys.modules[ProviderValidator.__module__], "async_get_clientsession", lambda hass: Session())
     error = asyncio.run(ProviderValidator(None).validate_trustedrouter("bad-key"))
     assert error == "401 Invalid API key"
-    assert calls == [("https://api.trustedrouter.com/v1/key", "Bearer bad-key")]
+    assert calls == [("https://api.trustedrouter.com/v1/key", "Bearer bad-key", "AI Automation Suggester")]
