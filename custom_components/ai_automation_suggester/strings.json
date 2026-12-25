@@ -148,6 +148,16 @@
           "max_output_tokens": "Max Output Tokens"
         }
       },
+      "trustedrouter": {
+        "title": "Configure TrustedRouter",
+        "data": {
+          "trustedrouter_api_key": "TrustedRouter API Key",
+          "trustedrouter_model": "TrustedRouter Model",
+          "trustedrouter_temperature": "Temperature",
+          "max_input_tokens": "Max Input Tokens",
+          "max_output_tokens": "Max Output Tokens"
+        }
+      },
       "cheaperinference": {
         "title": "Configure Cheaper Inference",
         "data": {
@@ -287,8 +297,11 @@
           "runcrate_model": "Runcrate Model",
           "runcrate_temperature": "Temperature (Runcrate)",
           "atlascloud_api_key": "Atlas Cloud API Key",
+          "trustedrouter_api_key": "TrustedRouter API Key",
           "atlascloud_model": "Atlas Cloud Model",
+          "trustedrouter_model": "TrustedRouter Model",
           "atlascloud_temperature": "Temperature (Atlas Cloud)",
+          "trustedrouter_temperature": "Temperature (TrustedRouter)",
           "openai_azure_api_key": "Azure OpenAI API Key",
           "openai_azure_deployment_id": "Azure Deployment ID",
           "openai_azure_endpoint": "Azure Endpoint",
