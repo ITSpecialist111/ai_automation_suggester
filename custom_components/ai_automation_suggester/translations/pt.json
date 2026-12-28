@@ -62,6 +62,8 @@
       "ollama": {
         "title": "Configurar Ollama",
         "data": {
+          "ollama_base_url": "URL base do Ollama/Open WebUI",
+          "ollama_api_key": "Chave API do Ollama/Open WebUI (opcional)",
           "ollama_ip": "Endereço IP do Ollama",
           "ollama_port": "Porta do Ollama",
           "ollama_https": "Usar HTTPS para Ollama",
@@ -114,6 +116,69 @@
           "max_output_tokens": "Máximo de Tokens de Saída"
         }
       },
+      "requesty": {
+        "title": "Configurar Requesty",
+        "data": {
+          "requesty_api_key": "Chave API do Requesty",
+          "requesty_model": "Modelo do Requesty",
+          "requesty_reasoning_max_tokens": "Máximo de Tokens de Raciocínio do Requesty",
+          "requesty_temperature": "Temperatura",
+          "max_input_tokens": "Máximo de Tokens de Entrada",
+          "max_output_tokens": "Máximo de Tokens de Saída"
+        }
+      },
+      "minimax": {
+        "title": "Configurar MiniMax",
+        "data": {
+          "minimax_api_key": "Chave API da MiniMax",
+          "minimax_model": "Modelo da MiniMax",
+          "minimax_base_url": "Região da API da MiniMax",
+          "minimax_temperature": "Temperatura",
+          "max_input_tokens": "Máximo de Tokens de Entrada",
+          "max_output_tokens": "Máximo de Tokens de Saída"
+        }
+      },
+      "atlascloud": {
+        "title": "Configurar Atlas Cloud",
+        "data": {
+          "atlascloud_api_key": "Chave API da Atlas Cloud",
+          "atlascloud_model": "Modelo da Atlas Cloud",
+          "atlascloud_temperature": "Temperatura",
+          "max_input_tokens": "Máximo de Tokens de Entrada",
+          "max_output_tokens": "Máximo de Tokens de Saída"
+        }
+      },
+      "cheaperinference": {
+        "title": "Configurar Cheaper Inference",
+        "data": {
+          "cheaperinference_api_key": "Chave API da Cheaper Inference",
+          "cheaperinference_model": "Modelo da Cheaper Inference",
+          "cheaperinference_reasoning_max_tokens": "Máximo de Tokens de Raciocínio da Cheaper Inference",
+          "cheaperinference_temperature": "Temperatura",
+          "max_input_tokens": "Máximo de Tokens de Entrada",
+          "max_output_tokens": "Máximo de Tokens de Saída"
+        }
+      },
+      "opper": {
+        "title": "Configurar Opper",
+        "data": {
+          "opper_api_key": "Chave API do Opper",
+          "opper_model": "Modelo do Opper",
+          "opper_temperature": "Temperatura",
+          "max_input_tokens": "Máximo de Tokens de Entrada",
+          "max_output_tokens": "Máximo de Tokens de Saída"
+        }
+      },
+      "runcrate": {
+        "title": "Configurar Runcrate",
+        "data": {
+          "runcrate_api_key": "Chave API do Runcrate",
+          "runcrate_model": "Modelo do Runcrate",
+          "runcrate_temperature": "Temperatura",
+          "max_input_tokens": "Máximo de Tokens de Entrada",
+          "max_output_tokens": "Máximo de Tokens de Saída"
+        }
+      },
       "openai_azure": {
         "title": "Configurar OpenAI Azure",
         "data": {
@@ -135,6 +200,17 @@
           "generic_openai_temperature": "Temperatura",
           "generic_openai_validation_endpoint": "URL de Validação (deve terminar em 'models')",
           "generic_openai_enable_validation": "Ativar Validação",
+          "max_input_tokens": "Máximo de Tokens de Entrada",
+          "max_output_tokens": "Máximo de Tokens de Saída"
+        }
+      },
+      "litellm": {
+        "title": "Configurar LiteLLM",
+        "data": {
+          "litellm_model": "Modelo do LiteLLM (por exemplo, openai/gpt-4o, anthropic/claude-sonnet-4-6, groq/llama-3.3-70b-versatile)",
+          "litellm_api_key": "Chave API (opcional se definida numa variável de ambiente)",
+          "litellm_api_base": "URL base da API (opcional, para o proxy LiteLLM)",
+          "litellm_temperature": "Temperatura",
           "max_input_tokens": "Máximo de Tokens de Entrada",
           "max_output_tokens": "Máximo de Tokens de Saída"
         }
@@ -170,6 +246,8 @@
           "localai_https": "Usar HTTPS para LocalAI",
           "localai_model": "Modelo do LocalAI",
           "localai_temperature": "Temperatura (LocalAI)",
+          "ollama_base_url": "URL base do Ollama/Open WebUI",
+          "ollama_api_key": "Chave API do Ollama/Open WebUI (opcional)",
           "ollama_ip": "Endereço IP do Ollama",
           "ollama_port": "Porta do Ollama",
           "ollama_https": "Usar HTTPS para Ollama",
@@ -190,6 +268,27 @@
           "openrouter_model": "Modelo do OpenRouter",
           "openrouter_reasoning_max_tokens": "Máximo de Tokens de Raciocínio do OpenRouter",
           "openrouter_temperature": "Temperatura (OpenRouter)",
+          "requesty_api_key": "Chave API do Requesty",
+          "requesty_model": "Modelo do Requesty",
+          "requesty_reasoning_max_tokens": "Máximo de Tokens de Raciocínio do Requesty",
+          "requesty_temperature": "Temperatura (Requesty)",
+          "minimax_api_key": "Chave API da MiniMax",
+          "minimax_model": "Modelo da MiniMax",
+          "minimax_base_url": "Região da API da MiniMax",
+          "minimax_temperature": "Temperatura (MiniMax)",
+          "cheaperinference_api_key": "Chave API da Cheaper Inference",
+          "cheaperinference_model": "Modelo da Cheaper Inference",
+          "cheaperinference_reasoning_max_tokens": "Máximo de Tokens de Raciocínio da Cheaper Inference",
+          "cheaperinference_temperature": "Temperatura (Cheaper Inference)",
+          "opper_api_key": "Chave API do Opper",
+          "opper_model": "Modelo do Opper",
+          "opper_temperature": "Temperatura (Opper)",
+          "runcrate_api_key": "Chave API do Runcrate",
+          "runcrate_model": "Modelo do Runcrate",
+          "runcrate_temperature": "Temperatura (Runcrate)",
+          "atlascloud_api_key": "Chave API da Atlas Cloud",
+          "atlascloud_model": "Modelo da Atlas Cloud",
+          "atlascloud_temperature": "Temperatura (Atlas Cloud)",
           "openai_azure_api_key": "Chave API da OpenAI Azure",
           "openai_azure_deployment_id": "ID de Implementação (Deployment ID) Azure",
           "openai_azure_endpoint": "Endpoint Azure",
@@ -201,8 +300,19 @@
           "generic_openai_temperature": "Temperatura (OpenAI Genérica)",
           "generic_openai_validation_endpoint": "URL de Validação (OpenAI Genérica, deve terminar em 'models')",
           "generic_openai_enable_validation": "Ativar Validação (OpenAI Genérica)",
+          "litellm_api_key": "Chave API do LiteLLM",
+          "litellm_model": "Modelo do LiteLLM",
+          "litellm_api_base": "URL base da API do LiteLLM",
+          "litellm_temperature": "Temperatura (LiteLLM)",
           "max_input_tokens": "Máximo de Tokens de Entrada",
-          "max_output_tokens": "Máximo de Tokens de Saída"
+          "max_output_tokens": "Máximo de Tokens de Saída",
+          "custom_system_prompt": "Prompt de Sistema Personalizado Permanente",
+          "excluded_domains": "Domínios Excluídos",
+          "excluded_entities": "Entidades Excluídas",
+          "excluded_areas": "Áreas Excluídas",
+          "history_retention": "Retenção do Histórico de Sugestões",
+          "request_timeout": "Tempo Limite dos Pedidos ao Fornecedor",
+          "openai_reasoning_effort": "Esforço de Raciocínio da OpenAI"
         },
         "description": "Ajuste as configurações para os seus fornecedores de IA. Os campos relevantes para o seu fornecedor configurado serão utilizados. As configurações comuns, como limites de tokens, são definidas por fornecedor."
       }
@@ -251,6 +361,36 @@
         "script_limit": {
           "name": "Limite de Scripts",
           "description": "Número máximo de scripts a analisar (predefinição: 100)."
+        },
+        "exclude_domains": {
+          "name": "Excluir Domínios",
+          "description": "Domínios a excluir da análise."
+        },
+        "exclude_entities": {
+          "name": "Excluir Entidades",
+          "description": "IDs de entidades a excluir da análise."
+        },
+        "exclude_areas": {
+          "name": "Excluir Áreas",
+          "description": "Áreas a excluir da análise."
+        }
+      }
+    },
+    "clear_history": {
+      "name": "Limpar Histórico de Sugestões",
+      "description": "Limpa todas as sugestões de automatização da IA guardadas."
+    },
+    "update_suggestion": {
+      "name": "Atualizar Sugestão",
+      "description": "Atualiza o estado de revisão de uma sugestão de automatização da IA guardada.",
+      "fields": {
+        "suggestion_id": {
+          "name": "ID da Sugestão",
+          "description": "O ID da sugestão a atualizar."
+        },
+        "status": {
+          "name": "Estado",
+          "description": "O novo estado de revisão."
         }
       }
     }
