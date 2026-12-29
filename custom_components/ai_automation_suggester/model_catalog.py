@@ -680,6 +680,49 @@ PROVIDER_CATALOGS: dict[str, ProviderCatalog] = {
         True,
         "https://api.atlascloud.ai/v1/models",
     ),
+    "MartLLM": ProviderCatalog(
+        "MartLLM",
+        "deepseek/deepseek-v4-flash",
+        (
+            ModelCapabilities(
+                "deepseek/deepseek-v4-flash",
+                "DeepSeek V4 Flash via MartLLM",
+                context_window=1_000_000,
+                max_output_tokens=128_000,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "deepseek/deepseek-v4-pro",
+                "DeepSeek V4 Pro via MartLLM",
+                context_window=1_000_000,
+                max_output_tokens=128_000,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "google/gemini-3.5-flash",
+                "Gemini 3.5 Flash via MartLLM",
+                context_window=1_048_576,
+                max_output_tokens=65_536,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "qwen/qwen3.5-plus",
+                "Qwen3.5 Plus via MartLLM",
+                context_window=1_000_000,
+                max_output_tokens=65_536,
+                supports_structured_output=True,
+                supports_json_schema=True,
+            ),
+        ),
+        True,
+        "https://api.martllm.com/v1/models",
+    ),
     "LiteLLM": ProviderCatalog(
         "LiteLLM",
         "openai/gpt-4o-mini",
@@ -738,6 +781,7 @@ def get_model_capabilities(provider: str, model: str | None) -> ModelCapabilitie
                 "Opper",
                 "Runcrate",
                 "Atlas Cloud",
+                "MartLLM",
                 "LiteLLM",
             }
             and is_openai_reasoning_family(openai_name)

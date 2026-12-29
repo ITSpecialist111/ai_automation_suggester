@@ -81,6 +81,9 @@ from .const import (
     CONF_MAX_INPUT_TOKENS,
     CONF_MAX_OUTPUT_TOKENS,
     CONF_MAX_TOKENS,
+    CONF_MARTLLM_API_KEY,
+    CONF_MARTLLM_MODEL,
+    CONF_MARTLLM_TEMPERATURE,
     CONF_MINIMAX_API_KEY,
     CONF_MINIMAX_BASE_URL,
     CONF_MINIMAX_MODEL,
@@ -136,6 +139,7 @@ from .const import (
     ENDPOINT_CHEAPERINFERENCE,
     ENDPOINT_GROQ,
     ENDPOINT_LOCALAI,
+    ENDPOINT_MARTLLM,
     ENDPOINT_MISTRAL,
     ENDPOINT_OPENAI,
     ENDPOINT_OPENROUTER,
@@ -356,6 +360,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Opper": CONF_OPPER_MODEL,
             "Runcrate": CONF_RUNCRATE_MODEL,
             "Atlas Cloud": CONF_ATLASCLOUD_MODEL,
+            "MartLLM": CONF_MARTLLM_MODEL,
             "OpenAI Azure": CONF_OPENAI_AZURE_DEPLOYMENT_ID,
             "Generic OpenAI": CONF_GENERIC_OPENAI_MODEL,
             "LiteLLM": CONF_LITELLM_MODEL,
@@ -1068,6 +1073,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Opper": self._opper,
             "Runcrate": self._runcrate,
             "Atlas Cloud": self._atlascloud,
+            "MartLLM": self._martllm,
             "OpenAI Azure": self._openai_azure,
             "Generic OpenAI": self._generic_openai,
             "LiteLLM": self._litellm,
@@ -1641,6 +1647,25 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             provider_label="Atlas Cloud",
         )
         return self._extract_chat_content(response, "Atlas Cloud") if response else None
+
+    async def _martllm(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_MARTLLM_API_KEY)
+        if not api_key:
+            raise ValueError("MartLLM API key not configured")
+        model = self._current_model("MartLLM")
+        body = self._openai_compatible_body(
+            provider="MartLLM",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_MARTLLM_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_MARTLLM,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="MartLLM",
+        )
+        return self._extract_chat_content(response, "MartLLM") if response else None
 
     async def _minimax(self, prompt: str) -> str | None:
         api_key = self._opt(CONF_MINIMAX_API_KEY)

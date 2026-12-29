@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Add **MartLLM** (`https://api.martllm.com/v1`) as an OpenAI-compatible LLM provider, with the same fixed-sampling temperature guards as the other gateways.
+
 ## 1.8.0 - 2026-12-06
 
 ### Added

@@ -135,3 +135,17 @@ def test_atlascloud_setup_and_options_preserve_custom_models():
     form = asyncio.run(flow.async_step_init())
     result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
     assert result["data"]["atlascloud_model"] == "zai-org/glm-5.2"
+
+
+def test_martllm_setup_and_options_preserve_custom_models():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "MartLLM"}))
+    assert setup["data_schema"]({"martllm_api_key": "test-key"})["martllm_model"] == "deepseek/deepseek-v4-flash"
+    entry = SimpleNamespace(
+        data={"provider": "MartLLM", "martllm_api_key": "test-key"},
+        options={"martllm_model": "z-ai/glm-5", "martllm_temperature": 0.4},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["martllm_model"] == "z-ai/glm-5"
+    assert result["data"]["martllm_temperature"] == 0.4
