@@ -504,6 +504,13 @@ PROVIDER_CATALOGS: dict[str, ProviderCatalog] = {
                 supports_reasoning=True,
             ),
             ModelCapabilities(
+                "MiniMax-M4",
+                "MiniMax M4",
+                context_window=1_000_000,
+                max_output_tokens=262_144,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
                 "MiniMax-M3",
                 "MiniMax M3",
                 context_window=1_000_000,
