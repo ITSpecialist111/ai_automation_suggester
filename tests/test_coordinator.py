@@ -594,6 +594,8 @@ def test_litellm_temperature_follows_model_capabilities(monkeypatch, model, send
     ("WorldRouter", "worldrouter", "qwen/qwen3.5-397b-a17b", True),
     ("Atlara", "atlara", "DeepSeek-V4.1-Flash", True),
     ("Atlara", "atlara", "qwen/qwen3.8-27b", True),
+    ("Hopscotch", "hopscotch", "z-ai/glm-5.3", True),
+    ("Hopscotch", "hopscotch", "anthropic/claude-sonnet-5-5", False),
     ("MiniMax", "minimax", "MiniMax-M3.1-Flash", True),
     ("MiniMax", "minimax", "MiniMax-M2.7", True),
 ])
