@@ -162,6 +162,11 @@ CONF_RUNCRATE_API_KEY = "runcrate_api_key"
 CONF_RUNCRATE_MODEL = "runcrate_model"
 CONF_RUNCRATE_TEMPERATURE = "runcrate_temperature"
 
+# Rapid-MLX (local OpenAI-compatible server for Apple Silicon)
+CONF_RAPIDMLX_BASE_URL = "rapidmlx_base_url"
+CONF_RAPIDMLX_MODEL = "rapidmlx_model"
+CONF_RAPIDMLX_TEMPERATURE = "rapidmlx_temperature"
+
 # Generic OpenAI
 CONF_GENERIC_OPENAI_ENDPOINT = "generic_openai_api_endpoint"
 CONF_GENERIC_OPENAI_API_KEY = "generic_openai_api_key"
@@ -200,6 +205,7 @@ DEFAULT_MODELS = {
     "WorldRouter": "deepseek-v4-flash",
     "Atlara": "DeepSeek-V4.1-Flash",
     "Hopscotch": "z-ai/glm-5.3",
+    "Rapid-MLX": "default",
     "Generic OpenAI": "gpt-4o-mini",
     "LiteLLM": "openai/gpt-4o-mini",
 }
@@ -246,6 +252,7 @@ ENDPOINT_ATLASCLOUD = "https://api.atlascloud.ai/v1/chat/completions"
 ENDPOINT_WORLDROUTER = "https://inference-api.worldrouter.ai/v1/chat/completions"
 ENDPOINT_ATLARA = "https://api.atlara.ai/v1/chat/completions"
 ENDPOINT_HOPSCOTCH = "https://api.hopscotchlabs.ai/v1/chat/completions"
+DEFAULT_RAPIDMLX_BASE_URL = "http://localhost:8000/v1"
 
 
 # ─────────────────────────────────────────────────────────────

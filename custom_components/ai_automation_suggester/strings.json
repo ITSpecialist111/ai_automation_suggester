@@ -170,6 +170,12 @@
           "hopscotch_api_key": "Hopscotch API Key",
           "hopscotch_model": "Hopscotch Model",
           "hopscotch_temperature": "Temperature",
+      "rapidmlx": {
+        "title": "Configure Rapid-MLX",
+        "data": {
+          "rapidmlx_base_url": "Rapid-MLX Base URL",
+          "rapidmlx_model": "Rapid-MLX Model",
+          "rapidmlx_temperature": "Temperature",
           "max_input_tokens": "Max Input Tokens",
           "max_output_tokens": "Max Output Tokens"
         }
@@ -324,6 +330,9 @@
           "hopscotch_api_key": "Hopscotch API Key",
           "hopscotch_model": "Hopscotch Model",
           "hopscotch_temperature": "Temperature (Hopscotch)",
+          "rapidmlx_base_url": "Rapid-MLX Base URL",
+          "rapidmlx_model": "Rapid-MLX Model",
+          "rapidmlx_temperature": "Temperature (Rapid-MLX)",
           "openai_azure_api_key": "Azure OpenAI API Key",
           "openai_azure_deployment_id": "Azure Deployment ID",
           "openai_azure_endpoint": "Azure Endpoint",

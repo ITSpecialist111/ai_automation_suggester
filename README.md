@@ -46,7 +46,7 @@ The integration follows a simple, effective process:
 |------|---------------|---------|
 | **1&nbsp;· Snapshot** | Collects data about your home. | On manual trigger or schedule, the integration gathers information on your entities (including attributes), devices, areas, **and** existing automations. You can control the scope using filters and limits. |
 | **2&nbsp;· Prompt Building** | Structures the data for the AI. | This snapshot is embedded into a detailed system prompt describing your specific Home Assistant setup. You can enhance this with a *custom prompt* to steer suggestions towards specific goals (e.g., "focus on presence lighting"). |
-| **3&nbsp;· Provider Call** | Sends the prompt to the AI. | The crafted prompt is sent to your configured AI provider (OpenAI, Azure OpenAI, Anthropic, Google, Groq, LocalAI, Ollama, Mistral, Perplexity, OpenRouter, Requesty, Cheaper Inference, Atlas Cloud, Hopscotch, Atlara, WorldRouter, MiniMax, LiteLLM, or another OpenAI-compatible endpoint). |
+| **3&nbsp;· Provider Call** | Sends the prompt to the AI. | The crafted prompt is sent to your configured AI provider (OpenAI, Azure OpenAI, Anthropic, Google, Groq, LocalAI, Ollama, Mistral, Perplexity, OpenRouter, Requesty, Cheaper Inference, Atlas Cloud, Rapid-MLX, Hopscotch, Atlara, WorldRouter, MiniMax, LiteLLM, or another OpenAI-compatible endpoint). |
 | **4&nbsp;· Parsing** | Processes the AI's response. | The integration asks capable providers for structured JSON, falls back to fenced YAML parsing, validates returned YAML, and records warnings for missing or possibly truncated output. |
 | **5&nbsp;· Surface** | Delivers and stores the suggestions. | Suggestions appear as Home Assistant persistent notifications, sensor attributes, and stored history that can be used by the bundled dashboard card or your own cards. |
 
@@ -95,7 +95,7 @@ Leveraging the AI Automation Suggester provides several key benefits:
 
 ## 📦 Features
 
-* **Multi-Provider Support:** Connect to OpenAI, OpenAI Azure, Anthropic, Google, Groq, LocalAI, Ollama, Mistral, Perplexity, OpenRouter, Requesty, Cheaper Inference, Atlas Cloud, Hopscotch, Atlara, WorldRouter, MiniMax, or LiteLLM (100+ backends) with full configuration options:
+* **Multi-Provider Support:** Connect to OpenAI, OpenAI Azure, Anthropic, Google, Groq, LocalAI, Ollama, Mistral, Perplexity, OpenRouter, Requesty, Cheaper Inference, Atlas Cloud, Rapid-MLX, Hopscotch, Atlara, WorldRouter, MiniMax, or LiteLLM (100+ backends) with full configuration options:
     * Temperature control for all providers (0.0 - 2.0)
     * Model selection with provider-specific defaults
     * Secure API key storage
@@ -119,7 +119,7 @@ Leveraging the AI Automation Suggester provides several key benefits:
 * **Home Assistant:** Version 2024.1 or later.
 * **AI Provider Setup:** You will need access to an AI model.
     * For cloud providers (OpenAI, Anthropic, Google, Groq, Mistral, Perplexity, OpenRouter, Requesty, Cheaper Inference, Atlas Cloud, Hopscotch, Atlara, WorldRouter, MiniMax), you will need API keys.
-    * For local models (LocalAI, Ollama), ensure the local servers are running and accessible from Home Assistant.
+    * For local models (LocalAI, Ollama, Rapid-MLX), ensure the local servers are running and accessible from Home Assistant.
 
 ---
 
@@ -217,6 +217,7 @@ Model APIs change quickly, so the integration keeps a compatibility catalog and 
 | Hopscotch | `z-ai/glm-5.3` | OpenAI-compatible LLM router (`https://api.hopscotchlabs.ai/v1`) with one API key (create one at [hopscotchlabs.ai/keys](https://platform.hopscotchlabs.ai/keys)). Model IDs are pinned `provider/model`, such as `google-aistudio/gemini-4-neon` or `anthropic/claude-sonnet-5-5`; `GET /v1/models` with your key lists them. Models outside the catalog are sent without the structured-output schema. |
 | MiniMax | `MiniMax-M3.1-Flash` | OpenAI-compatible provider with global (`https://api.minimax.io/v1`) and China (`https://api.minimaxi.com/v1`) regions. The active catalog offers `MiniMax-M3.1-Flash` first and `MiniMax-M3` as an alternative. Saved legacy and custom model IDs remain valid. Use a MiniMax API key for the selected region. |
 | LiteLLM | `openai/gpt-4o-mini` | Uses the LiteLLM Python SDK to reach 100+ backends (OpenAI, Bedrock, Azure, Vertex, Groq, and more). Model IDs follow the LiteLLM naming scheme. |
+| Rapid-MLX | `default` | Local OpenAI-compatible server for Apple Silicon Macs (`http://<host>:8000/v1`, no API key). `default` uses the model Rapid-MLX is serving; any ID from `GET /v1/models` also works. Install with `pip install rapid-mlx` (Python 3.12+), then run `rapid-mlx --no-telemetry serve qwen3.5-4b-4bit --port 8000` in its own terminal (`--no-telemetry` turns off its anonymous usage metadata for that run). Add `--host 0.0.0.0` when Home Assistant runs on another machine. |
 | LocalAI/Ollama/custom OpenAI-compatible | User configured | Custom model names remain valid and are treated conservatively. Local servers such as LM Studio (`http://<host>:1234/v1`) and OpenAI-compatible cloud APIs such as Moonshot Kimi (`https://api.moonshot.ai/v1`) work through **Custom OpenAI**, **OpenRouter**, **Runcrate**, or **LiteLLM**. |
 
 For maximum stability, prefer stable model IDs over preview or `latest` aliases unless you intentionally want fast-moving behavior.
