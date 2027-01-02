@@ -680,6 +680,33 @@ PROVIDER_CATALOGS: dict[str, ProviderCatalog] = {
         True,
         "https://api.atlascloud.ai/v1/models",
     ),
+    "WorldRouter": ProviderCatalog(
+        "WorldRouter",
+        "deepseek-v4-flash",
+        (
+            ModelCapabilities(
+                "deepseek-v4-flash",
+                "DeepSeek V4 Flash via WorldRouter",
+                context_window=1_000_000,
+                max_output_tokens=65_536,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+            ModelCapabilities(
+                "deepseek-v4-pro",
+                "DeepSeek V4 Pro via WorldRouter",
+                context_window=1_000_000,
+                max_output_tokens=65_536,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+        ),
+        True,
+        "https://inference-api.worldrouter.ai/v1/models",
+    ),
+
     "LiteLLM": ProviderCatalog(
         "LiteLLM",
         "openai/gpt-4o-mini",

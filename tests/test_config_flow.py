@@ -135,3 +135,16 @@ def test_atlascloud_setup_and_options_preserve_custom_models():
     form = asyncio.run(flow.async_step_init())
     result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
     assert result["data"]["atlascloud_model"] == "zai-org/glm-5.2"
+
+
+def test_worldrouter_setup_and_options_preserve_custom_models():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "WorldRouter"}))
+    assert setup["data_schema"]({"worldrouter_api_key": "test-key"})["worldrouter_model"] == "deepseek-v4-flash"
+    entry = SimpleNamespace(
+        data={"provider": "WorldRouter", "worldrouter_api_key": "test-key"},
+        options={"worldrouter_model": "deepseek-v4-pro"},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["worldrouter_model"] == "deepseek-v4-pro"

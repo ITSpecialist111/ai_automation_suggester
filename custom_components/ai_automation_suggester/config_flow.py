@@ -18,6 +18,9 @@ from .const import (
     CONF_ATLASCLOUD_API_KEY,
     CONF_ATLASCLOUD_MODEL,
     CONF_ATLASCLOUD_TEMPERATURE,
+    CONF_WORLDROUTER_API_KEY,
+    CONF_WORLDROUTER_MODEL,
+    CONF_WORLDROUTER_TEMPERATURE,
     CONF_CHEAPERINFERENCE_API_KEY,
     CONF_CHEAPERINFERENCE_MODEL,
     CONF_CHEAPERINFERENCE_REASONING_MAX_TOKENS,
@@ -316,6 +319,18 @@ class ProviderValidator:
         except Exception as err:
             return sanitize_provider_error(err)
 
+    async def validate_worldrouter(self, api_key: str, model: str) -> str | None:
+        hdr = {"content-type": "application/json"}
+        if api_key:
+            hdr["Authorization"] = f"Bearer {api_key}"
+        try:
+            async with self.session.get(
+                "https://inference-api.worldrouter.ai/v1/models", headers=hdr, timeout=self.timeout
+            ) as response:
+                return await self._response_error(response)
+        except Exception as err:
+            return sanitize_provider_error(err)
+
     async def validate_minimax(self, api_key: str, base_url: str) -> str | None:
         hdr = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
         try:
@@ -375,6 +390,7 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "Opper": self.async_step_opper,
                 "Runcrate": self.async_step_runcrate,
                 "Atlas Cloud": self.async_step_atlascloud,
+                "WorldRouter": self.async_step_worldrouter,
                 "OpenAI Azure": self.async_step_openai_azure,
                 "Generic OpenAI": self.async_step_generic_openai,
                 "LiteLLM": self.async_step_litellm,
@@ -405,6 +421,7 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             "Opper",
                             "Runcrate",
                             "Atlas Cloud",
+                            "WorldRouter",
                         ]
                     )
                 }
@@ -850,6 +867,33 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             user_input,
         )
 
+    async def async_step_worldrouter(self, user_input=None):
+        async def _v(ui):
+            return await self.validator.validate_worldrouter(
+                ui[CONF_WORLDROUTER_API_KEY],
+                ui.get(CONF_WORLDROUTER_MODEL, DEFAULT_MODELS["WorldRouter"]),
+            )
+
+        schema = {
+            vol.Required(CONF_WORLDROUTER_API_KEY): TextSelector(TextSelectorConfig(type="password")),
+            vol.Optional(
+                CONF_WORLDROUTER_MODEL, default=DEFAULT_MODELS["WorldRouter"]
+            ): str,
+            vol.Optional(
+                CONF_WORLDROUTER_TEMPERATURE, default=DEFAULT_TEMPERATURE
+            ): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0)),
+        }
+        self._add_token_fields(schema)
+        return await self._provider_form(
+            "worldrouter",
+            vol.Schema(schema),
+            _v,
+            "AI Automation Suggester (WorldRouter)",
+            {},
+            {},
+            user_input,
+        )
+
     async def async_step_openai_azure(self, user_input=None):
         async def _v(ui):
             if not ui.get(CONF_OPENAI_AZURE_API_KEY) or not ui.get(CONF_OPENAI_AZURE_DEPLOYMENT_ID) or not ui.get(CONF_OPENAI_AZURE_API_VERSION):
@@ -1055,6 +1099,10 @@ class AIAutomationOptionsFlowHandler(config_entries.OptionsFlow):
             schema[vol.Optional(CONF_ATLASCLOUD_API_KEY, default=self._get_option(CONF_ATLASCLOUD_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
             schema[vol.Optional(CONF_ATLASCLOUD_MODEL, default=self._get_option(CONF_ATLASCLOUD_MODEL, DEFAULT_MODELS["Atlas Cloud"]))] = str
             schema[vol.Optional(CONF_ATLASCLOUD_TEMPERATURE, default=self._get_option(CONF_ATLASCLOUD_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
+        elif provider == "WorldRouter":
+            schema[vol.Optional(CONF_WORLDROUTER_API_KEY, default=self._get_option(CONF_WORLDROUTER_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
+            schema[vol.Optional(CONF_WORLDROUTER_MODEL, default=self._get_option(CONF_WORLDROUTER_MODEL, DEFAULT_MODELS["WorldRouter"]))] = str
+            schema[vol.Optional(CONF_WORLDROUTER_TEMPERATURE, default=self._get_option(CONF_WORLDROUTER_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
         elif provider == "OpenAI Azure":
             schema[vol.Optional(CONF_OPENAI_AZURE_API_KEY, default=self._get_option(CONF_OPENAI_AZURE_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
             schema[vol.Optional(CONF_OPENAI_AZURE_ENDPOINT, default=self._get_option(CONF_OPENAI_AZURE_ENDPOINT))] = str
