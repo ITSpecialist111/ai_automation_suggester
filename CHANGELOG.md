@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.9.0 - 2027-01-02
+
+### Added
+
+- Add **WorldRouter** (`https://inference-api.worldrouter.ai/v1`), **Atlara** (`https://api.atlara.ai/v1`), **Hopscotch** (`https://api.hopscotchlabs.ai/v1`), **TrustedRouter** (`https://api.trustedrouter.com/v1`), and **MartLLM** (`https://api.martllm.com/v1`) as OpenAI-compatible cloud providers with setup/options, model sensors, custom model IDs and catalog capabilities (PRs #205, #207, #209, #211, #213).
+- Add **Rapid-MLX** as a keyless local OpenAI-compatible provider for Apple Silicon Macs, including configurable base URL and model, `/v1/models` setup validation and loopback generation smoke coverage (PR #210).
+- Add **MiniMax-M4** as an optional model with a 1,000,000-token context window, 262,144-token output limit and reasoning support; `MiniMax-M3.1-Flash` remains the default (PR #206).
+- Add provider-specific credential checks for TrustedRouter (`/v1/key`) and MartLLM (`/v1/balance`), which cannot validate keys via their public model listings.
+- Add regression tests for provider-specific headers and authentication, saved custom models, catalog defaults, fixed sampling and local HTTP generation.
+
+### Changed
+
+- Add Atlas Cloud link attribution while preserving destinations (PR #208).
+- Apply fixed-sampling temperature guards to newer OpenAI/Claude model IDs on WorldRouter as well as the other newly integrated gateways; preserve configured temperature for other models.
+
 ## 1.8.0 - 2026-12-06
 
 ### Added

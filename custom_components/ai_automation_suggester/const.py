@@ -133,6 +133,27 @@ CONF_ATLASCLOUD_API_KEY = "atlascloud_api_key"
 CONF_ATLASCLOUD_MODEL = "atlascloud_model"
 CONF_ATLASCLOUD_TEMPERATURE = "atlascloud_temperature"
 
+# WorldRouter
+CONF_WORLDROUTER_API_KEY = "worldrouter_api_key"
+CONF_WORLDROUTER_MODEL = "worldrouter_model"
+CONF_WORLDROUTER_TEMPERATURE = "worldrouter_temperature"
+# Atlara
+CONF_ATLARA_API_KEY = "atlara_api_key"
+CONF_ATLARA_MODEL = "atlara_model"
+CONF_ATLARA_TEMPERATURE = "atlara_temperature"
+# Hopscotch
+CONF_HOPSCOTCH_API_KEY = "hopscotch_api_key"
+CONF_HOPSCOTCH_MODEL = "hopscotch_model"
+CONF_HOPSCOTCH_TEMPERATURE = "hopscotch_temperature"
+# TrustedRouter
+CONF_TRUSTEDROUTER_API_KEY = "trustedrouter_api_key"
+CONF_TRUSTEDROUTER_MODEL = "trustedrouter_model"
+CONF_TRUSTEDROUTER_TEMPERATURE = "trustedrouter_temperature"
+# MartLLM
+CONF_MARTLLM_API_KEY = "martllm_api_key"
+CONF_MARTLLM_MODEL = "martllm_model"
+CONF_MARTLLM_TEMPERATURE = "martllm_temperature"
+
 # Cheaper Inference
 CONF_CHEAPERINFERENCE_API_KEY = "cheaperinference_api_key"
 CONF_CHEAPERINFERENCE_MODEL = "cheaperinference_model"
@@ -148,6 +169,11 @@ CONF_OPPER_TEMPERATURE = "opper_temperature"
 CONF_RUNCRATE_API_KEY = "runcrate_api_key"
 CONF_RUNCRATE_MODEL = "runcrate_model"
 CONF_RUNCRATE_TEMPERATURE = "runcrate_temperature"
+
+# Rapid-MLX (local OpenAI-compatible server for Apple Silicon)
+CONF_RAPIDMLX_BASE_URL = "rapidmlx_base_url"
+CONF_RAPIDMLX_MODEL = "rapidmlx_model"
+CONF_RAPIDMLX_TEMPERATURE = "rapidmlx_temperature"
 
 # Generic OpenAI
 CONF_GENERIC_OPENAI_ENDPOINT = "generic_openai_api_endpoint"
@@ -184,6 +210,12 @@ DEFAULT_MODELS = {
     "Opper": "claude-sonnet-4-6",
     "Runcrate": "deepseek-ai/DeepSeek-V4.1-Flash",
     "Atlas Cloud": "deepseek-ai/deepseek-v4-flash",
+    "WorldRouter": "deepseek-v4-flash",
+    "Atlara": "DeepSeek-V4.1-Flash",
+    "Hopscotch": "z-ai/glm-5.3",
+    "Rapid-MLX": "default",
+    "TrustedRouter": "deepseek/deepseek-v4-flash",
+    "MartLLM": "deepseek/deepseek-v4-flash",
     "Generic OpenAI": "gpt-4o-mini",
     "LiteLLM": "openai/gpt-4o-mini",
 }
@@ -227,6 +259,12 @@ ENDPOINT_CHEAPERINFERENCE = "https://api.cheaperinference.com/v1/chat/completion
 ENDPOINT_OPPER = "https://api.opper.ai/v3/compat/chat/completions"
 ENDPOINT_RUNCRATE = "https://api.runcrate.ai/v1/chat/completions"
 ENDPOINT_ATLASCLOUD = "https://api.atlascloud.ai/v1/chat/completions"
+ENDPOINT_WORLDROUTER = "https://inference-api.worldrouter.ai/v1/chat/completions"
+ENDPOINT_ATLARA = "https://api.atlara.ai/v1/chat/completions"
+ENDPOINT_HOPSCOTCH = "https://api.hopscotchlabs.ai/v1/chat/completions"
+DEFAULT_RAPIDMLX_BASE_URL = "http://localhost:8000/v1"
+ENDPOINT_TRUSTEDROUTER = "https://api.trustedrouter.com/v1/chat/completions"
+ENDPOINT_MARTLLM = "https://api.martllm.com/v1/chat/completions"
 
 
 # ─────────────────────────────────────────────────────────────

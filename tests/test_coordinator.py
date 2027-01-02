@@ -590,7 +590,22 @@ def test_litellm_temperature_follows_model_capabilities(monkeypatch, model, send
     ("Runcrate", "runcrate", "zai-org/GLM-5.3-Flash", True),
     ("Atlas Cloud", "atlascloud", "deepseek-ai/deepseek-v4-flash", True),
     ("Atlas Cloud", "atlascloud", "qwen/qwen3.5-397b-a17b", True),
+    ("WorldRouter", "worldrouter", "deepseek-v4-flash", True),
+    ("WorldRouter", "worldrouter", "qwen/qwen3.5-397b-a17b", True),
+    ("WorldRouter", "worldrouter", "openai/gpt-6.1-sol", False),
+    ("WorldRouter", "worldrouter", "claude-sonnet-5-5:value-lite", False),
+    ("Atlara", "atlara", "DeepSeek-V4.1-Flash", True),
+    ("Atlara", "atlara", "qwen/qwen3.8-27b", True),
+    ("Hopscotch", "hopscotch", "z-ai/glm-5.3", True),
+    ("Hopscotch", "hopscotch", "anthropic/claude-sonnet-5-5", False),
+    ("Rapid-MLX", "rapidmlx", "default", True),
+    ("TrustedRouter", "trustedrouter", "deepseek/deepseek-v4-flash", True),
+    ("TrustedRouter", "trustedrouter", "qwen/qwen3.8-max", False),
+    ("TrustedRouter", "trustedrouter", "openai/gpt-6.1-sol", False),
+    ("MartLLM", "martllm", "deepseek/deepseek-v4-flash", True),
+    ("MartLLM", "martllm", "openai/gpt-5.4", False),
     ("MiniMax", "minimax", "MiniMax-M3.1-Flash", True),
+    ("MiniMax", "minimax", "MiniMax-M4", True),
     ("MiniMax", "minimax", "MiniMax-M2.7", True),
 ])
 def test_http_provider_smoke_generates_and_stores_suggestion(monkeypatch, provider, key, model, send_temperature):
@@ -606,6 +621,8 @@ def test_http_provider_smoke_generates_and_stores_suggestion(monkeypatch, provid
         },
     )
     requests = []
+    titles = []
+    authorizations = []
     notifications = []
     monkeypatch.setattr(
         coordinator_module.persistent_notification,
@@ -623,6 +640,8 @@ def test_http_provider_smoke_generates_and_stores_suggestion(monkeypatch, provid
         async def handler(request):
             body = await request.json()
             requests.append(body)
+            titles.append(request.headers.get("X-Title"))
+            authorizations.append(request.headers.get("Authorization"))
             if not send_temperature and "temperature" in body:
                 return web.json_response({"error": "temperature is not supported"}, status=400)
             if key == "anthropic":
@@ -631,6 +650,7 @@ def test_http_provider_smoke_generates_and_stores_suggestion(monkeypatch, provid
 
         app = web.Application()
         app.router.add_post("/chat/completions", handler)
+        app.router.add_post("/v1/chat/completions", handler)
         runner = web.AppRunner(app)
         await runner.setup()
         try:
@@ -638,6 +658,8 @@ def test_http_provider_smoke_generates_and_stores_suggestion(monkeypatch, provid
             base = f"http://127.0.0.1:{runner.addresses[0][1]}"
             if key == "minimax":
                 coordinator.entry.options["minimax_base_url"] = base
+            elif key == "rapidmlx":
+                coordinator.entry.options["rapidmlx_base_url"] = f"{base}/v1"
             else:
                 monkeypatch.setattr(coordinator_module, f"ENDPOINT_{key.upper()}", f"{base}/chat/completions")
             async with ClientSession() as session:
@@ -647,6 +669,11 @@ def test_http_provider_smoke_generates_and_stores_suggestion(monkeypatch, provid
         finally:
             await runner.cleanup()
         assert len(requests) == 1
+        assert titles == ["AI Automation Suggester" if provider == "TrustedRouter" else None]
+        if provider in {"Rapid-MLX", "Anthropic"}:
+            assert authorizations == [None]
+        else:
+            assert authorizations == ["Bearer smoke-test-key"]
         assert requests[0]["model"] == model
         assert ("temperature" in requests[0]) is send_temperature
         assert requests[0]["max_tokens"] > 0
@@ -696,6 +723,7 @@ def test_http_provider_failure_is_reported_without_retrying(monkeypatch):
     [
         (None, None, "MiniMax-M3.1-Flash"),
         ("MiniMax-M3.1-Flash", None, "MiniMax-M3.1-Flash"),
+        ("MiniMax-M4", None, "MiniMax-M4"),
         ("MiniMax-M3", None, "MiniMax-M3"),
         ("MiniMax-M2.7", None, "MiniMax-M2.7"),
         ("custom-deployment", None, "custom-deployment"),

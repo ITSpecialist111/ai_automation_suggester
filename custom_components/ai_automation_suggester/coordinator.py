@@ -43,6 +43,9 @@ except ImportError:  # pragma: no cover - older HA / lightweight stubs
 from .const import (
     CONF_ANTHROPIC_API_KEY,
     CONF_ANTHROPIC_MODEL,
+    CONF_ATLARA_API_KEY,
+    CONF_ATLARA_MODEL,
+    CONF_ATLARA_TEMPERATURE,
     CONF_ATLASCLOUD_API_KEY,
     CONF_ATLASCLOUD_MODEL,
     CONF_ATLASCLOUD_TEMPERATURE,
@@ -69,6 +72,9 @@ from .const import (
     CONF_GROQ_MODEL,
     CONF_GROQ_TEMPERATURE,
     CONF_HISTORY_RETENTION,
+    CONF_HOPSCOTCH_API_KEY,
+    CONF_HOPSCOTCH_MODEL,
+    CONF_HOPSCOTCH_TEMPERATURE,
     CONF_LITELLM_API_BASE,
     CONF_LITELLM_API_KEY,
     CONF_LITELLM_MODEL,
@@ -78,6 +84,9 @@ from .const import (
     CONF_LOCALAI_MODEL,
     CONF_LOCALAI_PORT,
     CONF_LOCALAI_TEMPERATURE,
+    CONF_MARTLLM_API_KEY,
+    CONF_MARTLLM_MODEL,
+    CONF_MARTLLM_TEMPERATURE,
     CONF_MAX_INPUT_TOKENS,
     CONF_MAX_OUTPUT_TOKENS,
     CONF_MAX_TOKENS,
@@ -116,6 +125,9 @@ from .const import (
     CONF_PERPLEXITY_MODEL,
     CONF_PERPLEXITY_TEMPERATURE,
     CONF_PROVIDER,
+    CONF_RAPIDMLX_BASE_URL,
+    CONF_RAPIDMLX_MODEL,
+    CONF_RAPIDMLX_TEMPERATURE,
     CONF_REQUEST_TIMEOUT,
     CONF_REQUESTY_API_KEY,
     CONF_REQUESTY_MODEL,
@@ -124,18 +136,28 @@ from .const import (
     CONF_RUNCRATE_API_KEY,
     CONF_RUNCRATE_MODEL,
     CONF_RUNCRATE_TEMPERATURE,
+    CONF_TRUSTEDROUTER_API_KEY,
+    CONF_TRUSTEDROUTER_MODEL,
+    CONF_TRUSTEDROUTER_TEMPERATURE,
+    CONF_WORLDROUTER_API_KEY,
+    CONF_WORLDROUTER_MODEL,
+    CONF_WORLDROUTER_TEMPERATURE,
     DEFAULT_HISTORY_RETENTION,
     DEFAULT_MAX_TOKENS,
     DEFAULT_MODELS,
     DEFAULT_OPENAI_REASONING_EFFORT,
+    DEFAULT_RAPIDMLX_BASE_URL,
     DEFAULT_REQUEST_TIMEOUT,
     DEFAULT_TEMPERATURE,
     DOMAIN,
     ENDPOINT_ANTHROPIC,
+    ENDPOINT_ATLARA,
     ENDPOINT_ATLASCLOUD,
     ENDPOINT_CHEAPERINFERENCE,
     ENDPOINT_GROQ,
+    ENDPOINT_HOPSCOTCH,
     ENDPOINT_LOCALAI,
+    ENDPOINT_MARTLLM,
     ENDPOINT_MISTRAL,
     ENDPOINT_OPENAI,
     ENDPOINT_OPENROUTER,
@@ -143,6 +165,8 @@ from .const import (
     ENDPOINT_PERPLEXITY,
     ENDPOINT_REQUESTY,
     ENDPOINT_RUNCRATE,
+    ENDPOINT_TRUSTEDROUTER,
+    ENDPOINT_WORLDROUTER,
     MINIMAX_BASE_URLS,
     VERSION_ANTHROPIC,
 )
@@ -356,6 +380,12 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Opper": CONF_OPPER_MODEL,
             "Runcrate": CONF_RUNCRATE_MODEL,
             "Atlas Cloud": CONF_ATLASCLOUD_MODEL,
+            "WorldRouter": CONF_WORLDROUTER_MODEL,
+            "Atlara": CONF_ATLARA_MODEL,
+            "Hopscotch": CONF_HOPSCOTCH_MODEL,
+            "Rapid-MLX": CONF_RAPIDMLX_MODEL,
+            "TrustedRouter": CONF_TRUSTEDROUTER_MODEL,
+            "MartLLM": CONF_MARTLLM_MODEL,
             "OpenAI Azure": CONF_OPENAI_AZURE_DEPLOYMENT_ID,
             "Generic OpenAI": CONF_GENERIC_OPENAI_MODEL,
             "LiteLLM": CONF_LITELLM_MODEL,
@@ -1068,6 +1098,12 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Opper": self._opper,
             "Runcrate": self._runcrate,
             "Atlas Cloud": self._atlascloud,
+            "WorldRouter": self._worldrouter,
+            "Atlara": self._atlara,
+            "Hopscotch": self._hopscotch,
+            "Rapid-MLX": self._rapidmlx,
+            "TrustedRouter": self._trustedrouter,
+            "MartLLM": self._martllm,
             "OpenAI Azure": self._openai_azure,
             "Generic OpenAI": self._generic_openai,
             "LiteLLM": self._litellm,
@@ -1641,6 +1677,119 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             provider_label="Atlas Cloud",
         )
         return self._extract_chat_content(response, "Atlas Cloud") if response else None
+
+    async def _worldrouter(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_WORLDROUTER_API_KEY)
+        if not api_key:
+            raise ValueError("WorldRouter API key not configured")
+        model = self._current_model("WorldRouter")
+        body = self._openai_compatible_body(
+            provider="WorldRouter",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_WORLDROUTER_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_WORLDROUTER,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="WorldRouter",
+        )
+        return self._extract_chat_content(response, "WorldRouter") if response else None
+
+    async def _atlara(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_ATLARA_API_KEY)
+        if not api_key:
+            raise ValueError("Atlara API key not configured")
+        model = self._current_model("Atlara")
+        body = self._openai_compatible_body(
+            provider="Atlara",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_ATLARA_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_ATLARA,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="Atlara",
+        )
+        return self._extract_chat_content(response, "Atlara") if response else None
+
+    async def _hopscotch(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_HOPSCOTCH_API_KEY)
+        if not api_key:
+            raise ValueError("Hopscotch API key not configured")
+        model = self._current_model("Hopscotch")
+        body = self._openai_compatible_body(
+            provider="Hopscotch",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_HOPSCOTCH_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_HOPSCOTCH,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="Hopscotch",
+        )
+        return self._extract_chat_content(response, "Hopscotch") if response else None
+
+    async def _rapidmlx(self, prompt: str) -> str | None:
+        endpoint = openai_chat_endpoint(self._opt(CONF_RAPIDMLX_BASE_URL, DEFAULT_RAPIDMLX_BASE_URL))
+        if not endpoint:
+            raise ValueError("Rapid-MLX base URL not configured")
+        model = self._current_model("Rapid-MLX")
+        body = self._openai_compatible_body(
+            provider="Rapid-MLX",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_RAPIDMLX_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(endpoint, body=body, provider_label="Rapid-MLX")
+        return self._extract_chat_content(response, "Rapid-MLX") if response else None
+
+    async def _trustedrouter(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_TRUSTEDROUTER_API_KEY)
+        if not api_key:
+            raise ValueError("TrustedRouter API key not configured")
+        model = self._current_model("TrustedRouter")
+        body = self._openai_compatible_body(
+            provider="TrustedRouter",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_TRUSTEDROUTER_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_TRUSTEDROUTER,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "X-Title": "AI Automation Suggester",
+            },
+            body=body,
+            provider_label="TrustedRouter",
+        )
+        return self._extract_chat_content(response, "TrustedRouter") if response else None
+
+    async def _martllm(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_MARTLLM_API_KEY)
+        if not api_key:
+            raise ValueError("MartLLM API key not configured")
+        model = self._current_model("MartLLM")
+        body = self._openai_compatible_body(
+            provider="MartLLM",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_MARTLLM_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_MARTLLM,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="MartLLM",
+        )
+        return self._extract_chat_content(response, "MartLLM") if response else None
 
     async def _minimax(self, prompt: str) -> str | None:
         api_key = self._opt(CONF_MINIMAX_API_KEY)

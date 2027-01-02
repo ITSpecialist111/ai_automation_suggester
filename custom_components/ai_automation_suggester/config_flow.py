@@ -15,6 +15,9 @@ from homeassistant.helpers.selector import TextSelector, TextSelectorConfig
 from .const import (
     CONF_ANTHROPIC_API_KEY,
     CONF_ANTHROPIC_MODEL,
+    CONF_ATLARA_API_KEY,
+    CONF_ATLARA_MODEL,
+    CONF_ATLARA_TEMPERATURE,
     CONF_ATLASCLOUD_API_KEY,
     CONF_ATLASCLOUD_MODEL,
     CONF_ATLASCLOUD_TEMPERATURE,
@@ -43,6 +46,9 @@ from .const import (
     CONF_GROQ_MODEL,
     CONF_GROQ_TEMPERATURE,
     CONF_HISTORY_RETENTION,
+    CONF_HOPSCOTCH_API_KEY,
+    CONF_HOPSCOTCH_MODEL,
+    CONF_HOPSCOTCH_TEMPERATURE,
     CONF_LITELLM_API_BASE,
     CONF_LITELLM_API_KEY,
     CONF_LITELLM_MODEL,
@@ -52,6 +58,9 @@ from .const import (
     CONF_LOCALAI_MODEL,
     CONF_LOCALAI_PORT,
     CONF_LOCALAI_TEMPERATURE,
+    CONF_MARTLLM_API_KEY,
+    CONF_MARTLLM_MODEL,
+    CONF_MARTLLM_TEMPERATURE,
     CONF_MAX_INPUT_TOKENS,
     CONF_MAX_OUTPUT_TOKENS,
     CONF_MINIMAX_API_KEY,
@@ -89,6 +98,9 @@ from .const import (
     CONF_PERPLEXITY_MODEL,
     CONF_PERPLEXITY_TEMPERATURE,
     CONF_PROVIDER,
+    CONF_RAPIDMLX_BASE_URL,
+    CONF_RAPIDMLX_MODEL,
+    CONF_RAPIDMLX_TEMPERATURE,
     CONF_REQUEST_TIMEOUT,
     CONF_REQUESTY_API_KEY,
     CONF_REQUESTY_MODEL,
@@ -97,12 +109,19 @@ from .const import (
     CONF_RUNCRATE_API_KEY,
     CONF_RUNCRATE_MODEL,
     CONF_RUNCRATE_TEMPERATURE,
+    CONF_TRUSTEDROUTER_API_KEY,
+    CONF_TRUSTEDROUTER_MODEL,
+    CONF_TRUSTEDROUTER_TEMPERATURE,
+    CONF_WORLDROUTER_API_KEY,
+    CONF_WORLDROUTER_MODEL,
+    CONF_WORLDROUTER_TEMPERATURE,
     CONFIG_VERSION,
     DEFAULT_HISTORY_RETENTION,
     DEFAULT_MAX_INPUT_TOKENS,
     DEFAULT_MAX_OUTPUT_TOKENS,
     DEFAULT_MODELS,
     DEFAULT_OPENAI_REASONING_EFFORT,
+    DEFAULT_RAPIDMLX_BASE_URL,
     DEFAULT_REQUEST_TIMEOUT,
     DEFAULT_TEMPERATURE,
     DOMAIN,
@@ -140,6 +159,50 @@ class ProviderValidator:
         detail = sanitize_provider_error(await response.text(), 750)
         prefix = f"{label}: " if label else ""
         return f"{prefix}{response.status} {detail}".strip()
+
+    async def validate_hopscotch(self, api_key: str) -> str | None:
+        hdr = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+        try:
+            async with self.session.get(
+                "https://api.hopscotchlabs.ai/v1/models", headers=hdr, timeout=self.timeout
+            ) as response:
+                return await self._response_error(response)
+        except Exception as err:
+            return sanitize_provider_error(err)
+
+    async def validate_rapidmlx(self, base_url: str) -> str | None:
+        candidates = openai_model_endpoint_candidates(base_url)
+        if not candidates:
+            return "Rapid-MLX base URL is required"
+        try:
+            async with self.session.get(candidates[0], timeout=self.timeout) as response:
+                return await self._response_error(response)
+        except Exception as err:
+            return sanitize_provider_error(err)
+
+    async def validate_trustedrouter(self, api_key: str) -> str | None:
+        hdr = {"content-type": "application/json", "X-Title": "AI Automation Suggester"}
+        if api_key:
+            hdr["Authorization"] = f"Bearer {api_key}"
+        try:
+            # /v1/models is public and accepts any key; /v1/key returns 401 for an invalid one.
+            async with self.session.get(
+                "https://api.trustedrouter.com/v1/key", headers=hdr, timeout=self.timeout
+            ) as response:
+                return await self._response_error(response)
+        except Exception as err:
+            return sanitize_provider_error(err)
+
+    async def validate_martllm(self, api_key: str, model: str) -> str | None:
+        # /v1/models is public, so the key is checked against /v1/balance (401 for a bad key).
+        hdr = {"Authorization": f"Bearer {api_key}", "content-type": "application/json"}
+        try:
+            async with self.session.get(
+                "https://api.martllm.com/v1/balance", headers=hdr, timeout=self.timeout
+            ) as response:
+                return await self._response_error(response)
+        except Exception as err:
+            return sanitize_provider_error(err)
 
     async def validate_openai(self, api_key: str) -> str | None:
         hdr = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
@@ -304,6 +367,16 @@ class ProviderValidator:
         except Exception as err:
             return sanitize_provider_error(err)
 
+    async def validate_atlara(self, api_key: str) -> str | None:
+        hdr = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+        try:
+            async with self.session.get(
+                "https://api.atlara.ai/v1/models", headers=hdr, timeout=self.timeout
+            ) as response:
+                return await self._response_error(response)
+        except Exception as err:
+            return sanitize_provider_error(err)
+
     async def validate_atlascloud(self, api_key: str, model: str) -> str | None:
         hdr = {"content-type": "application/json"}
         if api_key:
@@ -311,6 +384,18 @@ class ProviderValidator:
         try:
             async with self.session.get(
                 "https://api.atlascloud.ai/v1/models", headers=hdr, timeout=self.timeout
+            ) as response:
+                return await self._response_error(response)
+        except Exception as err:
+            return sanitize_provider_error(err)
+
+    async def validate_worldrouter(self, api_key: str, model: str) -> str | None:
+        hdr = {"content-type": "application/json"}
+        if api_key:
+            hdr["Authorization"] = f"Bearer {api_key}"
+        try:
+            async with self.session.get(
+                "https://inference-api.worldrouter.ai/v1/models", headers=hdr, timeout=self.timeout
             ) as response:
                 return await self._response_error(response)
         except Exception as err:
@@ -353,6 +438,127 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self.validator: ProviderValidator | None = None
 
     # ───────── Initial provider choice ─────────
+    async def async_step_atlara(self, user_input=None):
+        async def _v(ui):
+            return await self.validator.validate_atlara(ui[CONF_ATLARA_API_KEY])
+
+        schema = {
+            vol.Required(CONF_ATLARA_API_KEY): TextSelector(TextSelectorConfig(type="password")),
+            vol.Optional(
+                CONF_ATLARA_MODEL, default=DEFAULT_MODELS["Atlara"]
+            ): str,
+            vol.Optional(
+                CONF_ATLARA_TEMPERATURE, default=DEFAULT_TEMPERATURE
+            ): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0)),
+        }
+        self._add_token_fields(schema)
+        return await self._provider_form(
+            "atlara",
+            vol.Schema(schema),
+            _v,
+            "AI Automation Suggester (Atlara)",
+            {},
+            {},
+            user_input,
+        )
+
+    async def async_step_hopscotch(self, user_input=None):
+        async def _v(ui):
+            return await self.validator.validate_hopscotch(ui[CONF_HOPSCOTCH_API_KEY])
+
+        schema = {
+            vol.Required(CONF_HOPSCOTCH_API_KEY): TextSelector(TextSelectorConfig(type="password")),
+            vol.Optional(CONF_HOPSCOTCH_MODEL, default=DEFAULT_MODELS["Hopscotch"]): str,
+            vol.Optional(CONF_HOPSCOTCH_TEMPERATURE, default=DEFAULT_TEMPERATURE): vol.All(
+                vol.Coerce(float), vol.Range(min=0.0, max=2.0)
+            ),
+        }
+        self._add_token_fields(schema)
+        return await self._provider_form(
+            "hopscotch",
+            vol.Schema(schema),
+            _v,
+            "AI Automation Suggester (Hopscotch)",
+            {},
+            {},
+            user_input,
+        )
+
+    async def async_step_rapidmlx(self, user_input=None):
+        async def _v(ui):
+            return await self.validator.validate_rapidmlx(
+                ui.get(CONF_RAPIDMLX_BASE_URL, DEFAULT_RAPIDMLX_BASE_URL)
+            )
+
+        schema = {
+            vol.Required(CONF_RAPIDMLX_BASE_URL, default=DEFAULT_RAPIDMLX_BASE_URL): str,
+            vol.Optional(CONF_RAPIDMLX_MODEL, default=DEFAULT_MODELS["Rapid-MLX"]): str,
+            vol.Optional(CONF_RAPIDMLX_TEMPERATURE, default=DEFAULT_TEMPERATURE): vol.All(
+                vol.Coerce(float), vol.Range(min=0.0, max=2.0)
+            ),
+        }
+        self._add_token_fields(schema)
+        return await self._provider_form(
+            "rapidmlx",
+            vol.Schema(schema),
+            _v,
+            "AI Automation Suggester (Rapid-MLX)",
+            {},
+            {},
+            user_input,
+        )
+
+    async def async_step_trustedrouter(self, user_input=None):
+        async def _v(ui):
+            return await self.validator.validate_trustedrouter(ui[CONF_TRUSTEDROUTER_API_KEY])
+
+        schema = {
+            vol.Required(CONF_TRUSTEDROUTER_API_KEY): TextSelector(TextSelectorConfig(type="password")),
+            vol.Optional(
+                CONF_TRUSTEDROUTER_MODEL, default=DEFAULT_MODELS["TrustedRouter"]
+            ): str,
+            vol.Optional(
+                CONF_TRUSTEDROUTER_TEMPERATURE, default=DEFAULT_TEMPERATURE
+            ): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0)),
+        }
+        self._add_token_fields(schema)
+        return await self._provider_form(
+            "trustedrouter",
+            vol.Schema(schema),
+            _v,
+            "AI Automation Suggester (TrustedRouter)",
+            {},
+            {},
+            user_input,
+        )
+
+    async def async_step_martllm(self, user_input=None):
+        async def _v(ui):
+            return await self.validator.validate_martllm(
+                ui[CONF_MARTLLM_API_KEY],
+                ui.get(CONF_MARTLLM_MODEL, DEFAULT_MODELS["MartLLM"]),
+            )
+
+        schema = {
+            vol.Required(CONF_MARTLLM_API_KEY): TextSelector(TextSelectorConfig(type="password")),
+            vol.Optional(
+                CONF_MARTLLM_MODEL, default=DEFAULT_MODELS["MartLLM"]
+            ): str,
+            vol.Optional(
+                CONF_MARTLLM_TEMPERATURE, default=DEFAULT_TEMPERATURE
+            ): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0)),
+        }
+        self._add_token_fields(schema)
+        return await self._provider_form(
+            "martllm",
+            vol.Schema(schema),
+            _v,
+            "AI Automation Suggester (MartLLM)",
+            {},
+            {},
+            user_input,
+        )
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
         errors: dict[str, str] = {}
         if user_input:
@@ -375,6 +581,12 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "Opper": self.async_step_opper,
                 "Runcrate": self.async_step_runcrate,
                 "Atlas Cloud": self.async_step_atlascloud,
+                "WorldRouter": self.async_step_worldrouter,
+                "Atlara": self.async_step_atlara,
+                "Hopscotch": self.async_step_hopscotch,
+                "Rapid-MLX": self.async_step_rapidmlx,
+                "TrustedRouter": self.async_step_trustedrouter,
+                "MartLLM": self.async_step_martllm,
                 "OpenAI Azure": self.async_step_openai_azure,
                 "Generic OpenAI": self.async_step_generic_openai,
                 "LiteLLM": self.async_step_litellm,
@@ -405,6 +617,12 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             "Opper",
                             "Runcrate",
                             "Atlas Cloud",
+                            "WorldRouter",
+                            "Atlara",
+                            "Hopscotch",
+                            "Rapid-MLX",
+                            "TrustedRouter",
+                            "MartLLM",
                         ]
                     )
                 }
@@ -850,6 +1068,33 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             user_input,
         )
 
+    async def async_step_worldrouter(self, user_input=None):
+        async def _v(ui):
+            return await self.validator.validate_worldrouter(
+                ui[CONF_WORLDROUTER_API_KEY],
+                ui.get(CONF_WORLDROUTER_MODEL, DEFAULT_MODELS["WorldRouter"]),
+            )
+
+        schema = {
+            vol.Required(CONF_WORLDROUTER_API_KEY): TextSelector(TextSelectorConfig(type="password")),
+            vol.Optional(
+                CONF_WORLDROUTER_MODEL, default=DEFAULT_MODELS["WorldRouter"]
+            ): str,
+            vol.Optional(
+                CONF_WORLDROUTER_TEMPERATURE, default=DEFAULT_TEMPERATURE
+            ): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0)),
+        }
+        self._add_token_fields(schema)
+        return await self._provider_form(
+            "worldrouter",
+            vol.Schema(schema),
+            _v,
+            "AI Automation Suggester (WorldRouter)",
+            {},
+            {},
+            user_input,
+        )
+
     async def async_step_openai_azure(self, user_input=None):
         async def _v(ui):
             if not ui.get(CONF_OPENAI_AZURE_API_KEY) or not ui.get(CONF_OPENAI_AZURE_DEPLOYMENT_ID) or not ui.get(CONF_OPENAI_AZURE_API_VERSION):
@@ -1055,6 +1300,30 @@ class AIAutomationOptionsFlowHandler(config_entries.OptionsFlow):
             schema[vol.Optional(CONF_ATLASCLOUD_API_KEY, default=self._get_option(CONF_ATLASCLOUD_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
             schema[vol.Optional(CONF_ATLASCLOUD_MODEL, default=self._get_option(CONF_ATLASCLOUD_MODEL, DEFAULT_MODELS["Atlas Cloud"]))] = str
             schema[vol.Optional(CONF_ATLASCLOUD_TEMPERATURE, default=self._get_option(CONF_ATLASCLOUD_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
+        elif provider == "WorldRouter":
+            schema[vol.Optional(CONF_WORLDROUTER_API_KEY, default=self._get_option(CONF_WORLDROUTER_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
+            schema[vol.Optional(CONF_WORLDROUTER_MODEL, default=self._get_option(CONF_WORLDROUTER_MODEL, DEFAULT_MODELS["WorldRouter"]))] = str
+            schema[vol.Optional(CONF_WORLDROUTER_TEMPERATURE, default=self._get_option(CONF_WORLDROUTER_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
+        elif provider == "Atlara":
+            schema[vol.Optional(CONF_ATLARA_API_KEY, default=self._get_option(CONF_ATLARA_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
+            schema[vol.Optional(CONF_ATLARA_MODEL, default=self._get_option(CONF_ATLARA_MODEL, DEFAULT_MODELS["Atlara"]))] = str
+            schema[vol.Optional(CONF_ATLARA_TEMPERATURE, default=self._get_option(CONF_ATLARA_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
+        elif provider == "Hopscotch":
+            schema[vol.Optional(CONF_HOPSCOTCH_API_KEY, default=self._get_option(CONF_HOPSCOTCH_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
+            schema[vol.Optional(CONF_HOPSCOTCH_MODEL, default=self._get_option(CONF_HOPSCOTCH_MODEL, DEFAULT_MODELS["Hopscotch"]))] = str
+            schema[vol.Optional(CONF_HOPSCOTCH_TEMPERATURE, default=self._get_option(CONF_HOPSCOTCH_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
+        elif provider == "Rapid-MLX":
+            schema[vol.Optional(CONF_RAPIDMLX_BASE_URL, default=self._get_option(CONF_RAPIDMLX_BASE_URL, DEFAULT_RAPIDMLX_BASE_URL))] = str
+            schema[vol.Optional(CONF_RAPIDMLX_MODEL, default=self._get_option(CONF_RAPIDMLX_MODEL, DEFAULT_MODELS["Rapid-MLX"]))] = str
+            schema[vol.Optional(CONF_RAPIDMLX_TEMPERATURE, default=self._get_option(CONF_RAPIDMLX_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
+        elif provider == "TrustedRouter":
+            schema[vol.Optional(CONF_TRUSTEDROUTER_API_KEY, default=self._get_option(CONF_TRUSTEDROUTER_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
+            schema[vol.Optional(CONF_TRUSTEDROUTER_MODEL, default=self._get_option(CONF_TRUSTEDROUTER_MODEL, DEFAULT_MODELS["TrustedRouter"]))] = str
+            schema[vol.Optional(CONF_TRUSTEDROUTER_TEMPERATURE, default=self._get_option(CONF_TRUSTEDROUTER_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
+        elif provider == "MartLLM":
+            schema[vol.Optional(CONF_MARTLLM_API_KEY, default=self._get_option(CONF_MARTLLM_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
+            schema[vol.Optional(CONF_MARTLLM_MODEL, default=self._get_option(CONF_MARTLLM_MODEL, DEFAULT_MODELS["MartLLM"]))] = str
+            schema[vol.Optional(CONF_MARTLLM_TEMPERATURE, default=self._get_option(CONF_MARTLLM_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
         elif provider == "OpenAI Azure":
             schema[vol.Optional(CONF_OPENAI_AZURE_API_KEY, default=self._get_option(CONF_OPENAI_AZURE_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
             schema[vol.Optional(CONF_OPENAI_AZURE_ENDPOINT, default=self._get_option(CONF_OPENAI_AZURE_ENDPOINT))] = str

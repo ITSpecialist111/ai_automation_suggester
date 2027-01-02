@@ -196,6 +196,20 @@ def test_atlascloud_length_finish_reason_adds_warning():
     assert any("truncated" in warning for warning in parsed[0]["warnings"])
 
 
+def test_worldrouter_length_finish_reason_adds_warning():
+    parsed = suggestions.parse_suggestion_response(
+        "No YAML this time",
+        provider="WorldRouter",
+        model="deepseek-v4-flash",
+        created_at=datetime(2026, 5, 3, 12, 0, 0),
+        entities_processed=[],
+        response_metadata={"finish_reason": "length"},
+    )
+
+    assert parsed[0]["provider"] == "WorldRouter"
+    assert any("truncated" in warning for warning in parsed[0]["warnings"])
+
+
 def test_parse_malformed_json_yaml_blocks_from_provider():
     raw = '''
 {
@@ -584,3 +598,58 @@ def test_yaml_template_entity_functions_are_validated_against_sampled_entities()
     assert any("sensor.oven_state" in warning for warning in parsed[0]["warnings"])
     assert not any("timer_list.kitchen" in warning for warning in parsed[0]["warnings"])
 
+
+def test_atlara_length_finish_reason_adds_warning():
+    parsed = suggestions.parse_suggestion_response(
+        "No YAML this time",
+        provider="Atlara",
+        model="DeepSeek-V4.1-Flash",
+        created_at=datetime(2026, 5, 3, 12, 0, 0),
+        entities_processed=[],
+        response_metadata={"finish_reason": "length"},
+    )
+
+    assert parsed[0]["provider"] == "Atlara"
+    assert any("truncated" in warning for warning in parsed[0]["warnings"])
+
+
+def test_hopscotch_length_finish_reason_adds_warning():
+    parsed = suggestions.parse_suggestion_response(
+        "No YAML this time",
+        provider="Hopscotch",
+        model="z-ai/glm-5.3",
+        created_at=datetime(2026, 5, 3, 12, 0, 0),
+        entities_processed=[],
+        response_metadata={"finish_reason": "length"},
+    )
+
+    assert parsed[0]["provider"] == "Hopscotch"
+    assert any("truncated" in warning for warning in parsed[0]["warnings"])
+
+
+def test_trustedrouter_length_finish_reason_adds_warning():
+    parsed = suggestions.parse_suggestion_response(
+        "No YAML this time",
+        provider="TrustedRouter",
+        model="deepseek/deepseek-v4-flash",
+        created_at=datetime(2026, 5, 3, 12, 0, 0),
+        entities_processed=[],
+        response_metadata={"finish_reason": "length"},
+    )
+
+    assert parsed[0]["provider"] == "TrustedRouter"
+    assert any("truncated" in warning for warning in parsed[0]["warnings"])
+
+
+def test_martllm_length_finish_reason_adds_warning():
+    parsed = suggestions.parse_suggestion_response(
+        "No YAML this time",
+        provider="MartLLM",
+        model="deepseek/deepseek-v4-flash",
+        created_at=datetime(2026, 5, 3, 12, 0, 0),
+        entities_processed=[],
+        response_metadata={"finish_reason": "length"},
+    )
+
+    assert parsed[0]["provider"] == "MartLLM"
+    assert any("truncated" in warning for warning in parsed[0]["warnings"])

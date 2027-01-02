@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -11,6 +14,7 @@ import voluptuous as vol
 from custom_components.ai_automation_suggester.config_flow import (
     AIAutomationConfigFlow,
     AIAutomationOptionsFlowHandler,
+    ProviderValidator,
 )
 from custom_components.ai_automation_suggester.const import CONF_REQUEST_TIMEOUT, DEFAULT_REQUEST_TIMEOUT
 
@@ -135,3 +139,152 @@ def test_atlascloud_setup_and_options_preserve_custom_models():
     form = asyncio.run(flow.async_step_init())
     result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
     assert result["data"]["atlascloud_model"] == "zai-org/glm-5.2"
+
+
+def test_worldrouter_setup_and_options_preserve_custom_models():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "WorldRouter"}))
+    assert setup["data_schema"]({"worldrouter_api_key": "test-key"})["worldrouter_model"] == "deepseek-v4-flash"
+    entry = SimpleNamespace(
+        data={"provider": "WorldRouter", "worldrouter_api_key": "test-key"},
+        options={"worldrouter_model": "deepseek-v4-pro"},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["worldrouter_model"] == "deepseek-v4-pro"
+
+
+def test_atlara_setup_and_options_preserve_custom_models():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "Atlara"}))
+    assert setup["data_schema"]({"atlara_api_key": "test-key"})["atlara_model"] == "DeepSeek-V4.1-Flash"
+    entry = SimpleNamespace(
+        data={"provider": "Atlara", "atlara_api_key": "test-key"},
+        options={"atlara_model": "GLM-5.3"},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["atlara_model"] == "GLM-5.3"
+
+
+def test_hopscotch_setup_and_options_preserve_custom_models():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "Hopscotch"}))
+    defaults = setup["data_schema"]({"hopscotch_api_key": "test-key"})
+    assert defaults["hopscotch_model"] == "z-ai/glm-5.3"
+    entry = SimpleNamespace(
+        data={"provider": "Hopscotch", "hopscotch_api_key": "test-key"},
+        options={"hopscotch_model": "google-aistudio/gemini-4-neon", "hopscotch_temperature": 0.4},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["hopscotch_model"] == "google-aistudio/gemini-4-neon"
+    assert result["data"]["hopscotch_temperature"] == 0.4
+
+
+def test_rapidmlx_setup_is_keyless_and_options_preserve_server():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "Rapid-MLX"}))
+    defaults = setup["data_schema"]({})
+    assert defaults["rapidmlx_base_url"] == "http://localhost:8000/v1"
+    assert defaults["rapidmlx_model"] == "default"
+    entry = SimpleNamespace(
+        data={"provider": "Rapid-MLX", "rapidmlx_base_url": "http://mac-studio.local:8000/v1"},
+        options={"rapidmlx_model": "qwen3.5-4b-4bit"},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["rapidmlx_base_url"] == "http://mac-studio.local:8000/v1"
+    assert result["data"]["rapidmlx_model"] == "qwen3.5-4b-4bit"
+
+
+def test_trustedrouter_setup_and_options_preserve_custom_models():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "TrustedRouter"}))
+    assert setup["data_schema"]({"trustedrouter_api_key": "test-key"})["trustedrouter_model"] == "deepseek/deepseek-v4-flash"
+    entry = SimpleNamespace(
+        data={"provider": "TrustedRouter", "trustedrouter_api_key": "test-key"},
+        options={"trustedrouter_model": "z-ai/glm-5.2"},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["trustedrouter_model"] == "z-ai/glm-5.2"
+
+
+def test_trustedrouter_validation_checks_the_key_endpoint(monkeypatch):
+    calls = []
+
+    class Response:
+        status = 401
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def text(self):
+            return "Invalid API key"
+
+    class Session:
+        def get(self, url, *, headers, timeout):
+            calls.append((url, headers["Authorization"], headers["X-Title"]))
+            return Response()
+
+    monkeypatch.setattr(sys.modules[ProviderValidator.__module__], "async_get_clientsession", lambda hass: Session())
+    error = asyncio.run(ProviderValidator(None).validate_trustedrouter("bad-key"))
+    assert error == "401 Invalid API key"
+    assert calls == [("https://api.trustedrouter.com/v1/key", "Bearer bad-key", "AI Automation Suggester")]
+
+
+def test_martllm_setup_and_options_preserve_custom_models():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "MartLLM"}))
+    assert setup["data_schema"]({"martllm_api_key": "test-key"})["martllm_model"] == "deepseek/deepseek-v4-flash"
+    entry = SimpleNamespace(
+        data={"provider": "MartLLM", "martllm_api_key": "test-key"},
+        options={"martllm_model": "z-ai/glm-5", "martllm_temperature": 0.4},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["martllm_model"] == "z-ai/glm-5"
+    assert result["data"]["martllm_temperature"] == 0.4
+
+
+@pytest.mark.parametrize("status,expected", [(200, None), (401, "401 Invalid API key")])
+def test_martllm_validation_checks_balance_not_public_model_list(monkeypatch, status, expected):
+    calls = []
+
+    class Response:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def text(self):
+            return "Invalid API key"
+
+    class Session:
+        def get(self, url, *, headers, timeout):
+            calls.append((url, headers["Authorization"]))
+            response = Response()
+            response.status = status
+            return response
+
+    monkeypatch.setattr(sys.modules[ProviderValidator.__module__], "async_get_clientsession", lambda hass: Session())
+    assert asyncio.run(ProviderValidator(None).validate_martllm("test-key", "custom-model")) == expected
+    assert calls == [("https://api.martllm.com/v1/balance", "Bearer test-key")]
+
+
+def test_all_provider_forms_have_setup_and_options_translation_keys():
+    integration = Path(__file__).resolve().parents[1] / "custom_components" / "ai_automation_suggester"
+    for path in (integration / "strings.json", integration / "translations" / "en.json"):
+        content = json.loads(path.read_text(encoding="utf-8"))
+        for name in ("worldrouter", "atlara", "hopscotch", "rapidmlx", "trustedrouter", "martllm"):
+            form = content["config"]["step"][name]["data"]
+            assert f"{name}_model" in form
+            assert f"{name}_temperature" in form
+            assert "max_input_tokens" in form
+            assert "max_output_tokens" in form
+            assert f"{name}_model" in content["options"]["step"]["init"]["data"]

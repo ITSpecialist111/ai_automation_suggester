@@ -85,7 +85,10 @@ def test_minimax_catalog_contains_target_models():
     catalog = model_catalog.get_provider_catalog("MiniMax")
 
     assert catalog.default_model == DEFAULT_MODELS["MiniMax"] == "MiniMax-M3.1-Flash"
-    assert [item.model for item in catalog.models] == ["MiniMax-M3.1-Flash", "MiniMax-M3"]
+    assert [item.model for item in catalog.models] == ["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3"]
+    m4 = model_catalog.get_model_capabilities("MiniMax", "MiniMax-M4")
+    assert (m4.context_window, m4.max_output_tokens) == (1_000_000, 262_144)
+    assert m4.supports_reasoning
     flash = model_catalog.get_model_capabilities("MiniMax", None)
     assert flash.model == "MiniMax-M3.1-Flash"
     assert flash.context_window == 1_000_000
@@ -192,6 +195,11 @@ def test_unknown_models_on_other_providers_keep_max_tokens(provider):
         "Opper",
         "Runcrate",
         "Atlas Cloud",
+        "WorldRouter",
+        "Atlara",
+        "Hopscotch",
+        "TrustedRouter",
+        "MartLLM",
         "LiteLLM",
         "Generic OpenAI",
     ],
@@ -246,6 +254,11 @@ def test_claude_fixed_sampling_detection(model, expected):
         "Opper",
         "Runcrate",
         "Atlas Cloud",
+        "WorldRouter",
+        "Atlara",
+        "Hopscotch",
+        "TrustedRouter",
+        "MartLLM",
         "LiteLLM",
         "Generic OpenAI",
     ],
