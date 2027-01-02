@@ -106,6 +106,9 @@ from .const import (
     CONF_RUNCRATE_API_KEY,
     CONF_RUNCRATE_MODEL,
     CONF_RUNCRATE_TEMPERATURE,
+    CONF_TRUSTEDROUTER_API_KEY,
+    CONF_TRUSTEDROUTER_MODEL,
+    CONF_TRUSTEDROUTER_TEMPERATURE,
     CONF_WORLDROUTER_API_KEY,
     CONF_WORLDROUTER_MODEL,
     CONF_WORLDROUTER_TEMPERATURE,
@@ -170,6 +173,19 @@ class ProviderValidator:
             return "Rapid-MLX base URL is required"
         try:
             async with self.session.get(candidates[0], timeout=self.timeout) as response:
+                return await self._response_error(response)
+        except Exception as err:
+            return sanitize_provider_error(err)
+
+    async def validate_trustedrouter(self, api_key: str) -> str | None:
+        hdr = {"content-type": "application/json", "X-Title": "AI Automation Suggester"}
+        if api_key:
+            hdr["Authorization"] = f"Bearer {api_key}"
+        try:
+            # /v1/models is public and accepts any key; /v1/key returns 401 for an invalid one.
+            async with self.session.get(
+                "https://api.trustedrouter.com/v1/key", headers=hdr, timeout=self.timeout
+            ) as response:
                 return await self._response_error(response)
         except Exception as err:
             return sanitize_provider_error(err)
@@ -478,6 +494,30 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             user_input,
         )
 
+    async def async_step_trustedrouter(self, user_input=None):
+        async def _v(ui):
+            return await self.validator.validate_trustedrouter(ui[CONF_TRUSTEDROUTER_API_KEY])
+
+        schema = {
+            vol.Required(CONF_TRUSTEDROUTER_API_KEY): TextSelector(TextSelectorConfig(type="password")),
+            vol.Optional(
+                CONF_TRUSTEDROUTER_MODEL, default=DEFAULT_MODELS["TrustedRouter"]
+            ): str,
+            vol.Optional(
+                CONF_TRUSTEDROUTER_TEMPERATURE, default=DEFAULT_TEMPERATURE
+            ): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0)),
+        }
+        self._add_token_fields(schema)
+        return await self._provider_form(
+            "trustedrouter",
+            vol.Schema(schema),
+            _v,
+            "AI Automation Suggester (TrustedRouter)",
+            {},
+            {},
+            user_input,
+        )
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
         errors: dict[str, str] = {}
         if user_input:
@@ -504,6 +544,7 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "Atlara": self.async_step_atlara,
                 "Hopscotch": self.async_step_hopscotch,
                 "Rapid-MLX": self.async_step_rapidmlx,
+                "TrustedRouter": self.async_step_trustedrouter,
                 "OpenAI Azure": self.async_step_openai_azure,
                 "Generic OpenAI": self.async_step_generic_openai,
                 "LiteLLM": self.async_step_litellm,
@@ -538,6 +579,7 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             "Atlara",
                             "Hopscotch",
                             "Rapid-MLX",
+                            "TrustedRouter",
                         ]
                     )
                 }
@@ -1231,6 +1273,10 @@ class AIAutomationOptionsFlowHandler(config_entries.OptionsFlow):
             schema[vol.Optional(CONF_RAPIDMLX_BASE_URL, default=self._get_option(CONF_RAPIDMLX_BASE_URL, DEFAULT_RAPIDMLX_BASE_URL))] = str
             schema[vol.Optional(CONF_RAPIDMLX_MODEL, default=self._get_option(CONF_RAPIDMLX_MODEL, DEFAULT_MODELS["Rapid-MLX"]))] = str
             schema[vol.Optional(CONF_RAPIDMLX_TEMPERATURE, default=self._get_option(CONF_RAPIDMLX_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
+        elif provider == "TrustedRouter":
+            schema[vol.Optional(CONF_TRUSTEDROUTER_API_KEY, default=self._get_option(CONF_TRUSTEDROUTER_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
+            schema[vol.Optional(CONF_TRUSTEDROUTER_MODEL, default=self._get_option(CONF_TRUSTEDROUTER_MODEL, DEFAULT_MODELS["TrustedRouter"]))] = str
+            schema[vol.Optional(CONF_TRUSTEDROUTER_TEMPERATURE, default=self._get_option(CONF_TRUSTEDROUTER_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
         elif provider == "OpenAI Azure":
             schema[vol.Optional(CONF_OPENAI_AZURE_API_KEY, default=self._get_option(CONF_OPENAI_AZURE_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
             schema[vol.Optional(CONF_OPENAI_AZURE_ENDPOINT, default=self._get_option(CONF_OPENAI_AZURE_ENDPOINT))] = str

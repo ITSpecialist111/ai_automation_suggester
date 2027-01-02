@@ -145,6 +145,10 @@ CONF_ATLARA_TEMPERATURE = "atlara_temperature"
 CONF_HOPSCOTCH_API_KEY = "hopscotch_api_key"
 CONF_HOPSCOTCH_MODEL = "hopscotch_model"
 CONF_HOPSCOTCH_TEMPERATURE = "hopscotch_temperature"
+# TrustedRouter
+CONF_TRUSTEDROUTER_API_KEY = "trustedrouter_api_key"
+CONF_TRUSTEDROUTER_MODEL = "trustedrouter_model"
+CONF_TRUSTEDROUTER_TEMPERATURE = "trustedrouter_temperature"
 
 # Cheaper Inference
 CONF_CHEAPERINFERENCE_API_KEY = "cheaperinference_api_key"
@@ -206,6 +210,7 @@ DEFAULT_MODELS = {
     "Atlara": "DeepSeek-V4.1-Flash",
     "Hopscotch": "z-ai/glm-5.3",
     "Rapid-MLX": "default",
+    "TrustedRouter": "deepseek/deepseek-v4-flash",
     "Generic OpenAI": "gpt-4o-mini",
     "LiteLLM": "openai/gpt-4o-mini",
 }
@@ -253,6 +258,7 @@ ENDPOINT_WORLDROUTER = "https://inference-api.worldrouter.ai/v1/chat/completions
 ENDPOINT_ATLARA = "https://api.atlara.ai/v1/chat/completions"
 ENDPOINT_HOPSCOTCH = "https://api.hopscotchlabs.ai/v1/chat/completions"
 DEFAULT_RAPIDMLX_BASE_URL = "http://localhost:8000/v1"
+ENDPOINT_TRUSTEDROUTER = "https://api.trustedrouter.com/v1/chat/completions"
 
 
 # ─────────────────────────────────────────────────────────────

@@ -133,6 +133,9 @@ from .const import (
     CONF_RUNCRATE_API_KEY,
     CONF_RUNCRATE_MODEL,
     CONF_RUNCRATE_TEMPERATURE,
+    CONF_TRUSTEDROUTER_API_KEY,
+    CONF_TRUSTEDROUTER_MODEL,
+    CONF_TRUSTEDROUTER_TEMPERATURE,
     CONF_WORLDROUTER_API_KEY,
     CONF_WORLDROUTER_MODEL,
     CONF_WORLDROUTER_TEMPERATURE,
@@ -158,6 +161,7 @@ from .const import (
     ENDPOINT_PERPLEXITY,
     ENDPOINT_REQUESTY,
     ENDPOINT_RUNCRATE,
+    ENDPOINT_TRUSTEDROUTER,
     ENDPOINT_WORLDROUTER,
     MINIMAX_BASE_URLS,
     VERSION_ANTHROPIC,
@@ -376,6 +380,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Atlara": CONF_ATLARA_MODEL,
             "Hopscotch": CONF_HOPSCOTCH_MODEL,
             "Rapid-MLX": CONF_RAPIDMLX_MODEL,
+            "TrustedRouter": CONF_TRUSTEDROUTER_MODEL,
             "OpenAI Azure": CONF_OPENAI_AZURE_DEPLOYMENT_ID,
             "Generic OpenAI": CONF_GENERIC_OPENAI_MODEL,
             "LiteLLM": CONF_LITELLM_MODEL,
@@ -1092,6 +1097,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Atlara": self._atlara,
             "Hopscotch": self._hopscotch,
             "Rapid-MLX": self._rapidmlx,
+            "TrustedRouter": self._trustedrouter,
             "OpenAI Azure": self._openai_azure,
             "Generic OpenAI": self._generic_openai,
             "LiteLLM": self._litellm,
@@ -1736,6 +1742,29 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
         )
         response = await self._post_json(endpoint, body=body, provider_label="Rapid-MLX")
         return self._extract_chat_content(response, "Rapid-MLX") if response else None
+
+    async def _trustedrouter(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_TRUSTEDROUTER_API_KEY)
+        if not api_key:
+            raise ValueError("TrustedRouter API key not configured")
+        model = self._current_model("TrustedRouter")
+        body = self._openai_compatible_body(
+            provider="TrustedRouter",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_TRUSTEDROUTER_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_TRUSTEDROUTER,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "X-Title": "AI Automation Suggester",
+            },
+            body=body,
+            provider_label="TrustedRouter",
+        )
+        return self._extract_chat_content(response, "TrustedRouter") if response else None
 
     async def _minimax(self, prompt: str) -> str | None:
         api_key = self._opt(CONF_MINIMAX_API_KEY)

@@ -176,6 +176,12 @@
           "rapidmlx_base_url": "Rapid-MLX Base URL",
           "rapidmlx_model": "Rapid-MLX Model",
           "rapidmlx_temperature": "Temperature",
+      "trustedrouter": {
+        "title": "Configure TrustedRouter",
+        "data": {
+          "trustedrouter_api_key": "TrustedRouter API Key",
+          "trustedrouter_model": "TrustedRouter Model",
+          "trustedrouter_temperature": "Temperature",
           "max_input_tokens": "Max Input Tokens",
           "max_output_tokens": "Max Output Tokens"
         }
@@ -319,7 +325,9 @@
           "runcrate_model": "Runcrate Model",
           "runcrate_temperature": "Temperature (Runcrate)",
           "atlascloud_api_key": "Atlas Cloud API Key",
+          "trustedrouter_api_key": "TrustedRouter API Key",
           "atlascloud_model": "Atlas Cloud Model",
+          "trustedrouter_model": "TrustedRouter Model",
           "atlascloud_temperature": "Temperature (Atlas Cloud)",
           "worldrouter_api_key": "WorldRouter API Key",
           "worldrouter_model": "WorldRouter Model",
@@ -333,6 +341,7 @@
           "rapidmlx_base_url": "Rapid-MLX Base URL",
           "rapidmlx_model": "Rapid-MLX Model",
           "rapidmlx_temperature": "Temperature (Rapid-MLX)",
+          "trustedrouter_temperature": "Temperature (TrustedRouter)",
           "openai_azure_api_key": "Azure OpenAI API Key",
           "openai_azure_deployment_id": "Azure Deployment ID",
           "openai_azure_endpoint": "Azure Endpoint",
