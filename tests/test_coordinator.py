@@ -600,6 +600,8 @@ def test_litellm_temperature_follows_model_capabilities(monkeypatch, model, send
     ("TrustedRouter", "trustedrouter", "deepseek/deepseek-v4-flash", True),
     ("TrustedRouter", "trustedrouter", "qwen/qwen3.8-max", False),
     ("TrustedRouter", "trustedrouter", "openai/gpt-6.1-sol", False),
+    ("MartLLM", "martllm", "deepseek/deepseek-v4-flash", True),
+    ("MartLLM", "martllm", "openai/gpt-5.4", False),
     ("MiniMax", "minimax", "MiniMax-M3.1-Flash", True),
     ("MiniMax", "minimax", "MiniMax-M2.7", True),
 ])

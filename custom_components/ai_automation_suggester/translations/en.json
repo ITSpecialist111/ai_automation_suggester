@@ -182,6 +182,12 @@
           "trustedrouter_api_key": "TrustedRouter API Key",
           "trustedrouter_model": "TrustedRouter Model",
           "trustedrouter_temperature": "Temperature",
+      "martllm": {
+        "title": "Configure MartLLM",
+        "data": {
+          "martllm_api_key": "MartLLM API Key",
+          "martllm_model": "MartLLM Model",
+          "martllm_temperature": "Temperature",
           "max_input_tokens": "Max Input Tokens",
           "max_output_tokens": "Max Output Tokens"
         }
@@ -342,6 +348,9 @@
           "rapidmlx_model": "Rapid-MLX Model",
           "rapidmlx_temperature": "Temperature (Rapid-MLX)",
           "trustedrouter_temperature": "Temperature (TrustedRouter)",
+          "martllm_api_key": "MartLLM API Key",
+          "martllm_model": "MartLLM Model",
+          "martllm_temperature": "Temperature (MartLLM)",
           "openai_azure_api_key": "Azure OpenAI API Key",
           "openai_azure_deployment_id": "Azure Deployment ID",
           "openai_azure_endpoint": "Azure Endpoint",

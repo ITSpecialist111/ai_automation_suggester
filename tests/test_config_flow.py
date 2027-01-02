@@ -233,3 +233,17 @@ def test_trustedrouter_validation_checks_the_key_endpoint(monkeypatch):
     error = asyncio.run(ProviderValidator(None).validate_trustedrouter("bad-key"))
     assert error == "401 Invalid API key"
     assert calls == [("https://api.trustedrouter.com/v1/key", "Bearer bad-key", "AI Automation Suggester")]
+
+
+def test_martllm_setup_and_options_preserve_custom_models():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "MartLLM"}))
+    assert setup["data_schema"]({"martllm_api_key": "test-key"})["martllm_model"] == "deepseek/deepseek-v4-flash"
+    entry = SimpleNamespace(
+        data={"provider": "MartLLM", "martllm_api_key": "test-key"},
+        options={"martllm_model": "z-ai/glm-5", "martllm_temperature": 0.4},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["martllm_model"] == "z-ai/glm-5"
+    assert result["data"]["martllm_temperature"] == 0.4
