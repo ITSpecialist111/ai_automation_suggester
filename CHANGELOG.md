@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Add **Saetta AI** (`https://saettaai.com/api/v1`) as an OpenAI-compatible cloud provider with setup/options, model sensor and catalog entry.
+
 ## 1.9.0 - 2027-01-02
 
 ### Added

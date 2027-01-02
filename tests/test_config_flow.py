@@ -182,6 +182,21 @@ def test_hopscotch_setup_and_options_preserve_custom_models():
     assert result["data"]["hopscotch_temperature"] == 0.4
 
 
+def test_saettaai_setup_and_options_preserve_custom_models():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "Saetta AI"}))
+    defaults = setup["data_schema"]({"saettaai_api_key": "test-key"})
+    assert defaults["saettaai_model"] == "saetta-ai"
+    entry = SimpleNamespace(
+        data={"provider": "Saetta AI", "saettaai_api_key": "test-key"},
+        options={"saettaai_model": "saetta-ai-next", "saettaai_temperature": 0.4},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["saettaai_model"] == "saetta-ai-next"
+    assert result["data"]["saettaai_temperature"] == 0.4
+
+
 def test_rapidmlx_setup_is_keyless_and_options_preserve_server():
     setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "Rapid-MLX"}))
     defaults = setup["data_schema"]({})
@@ -281,7 +296,7 @@ def test_all_provider_forms_have_setup_and_options_translation_keys():
     integration = Path(__file__).resolve().parents[1] / "custom_components" / "ai_automation_suggester"
     for path in (integration / "strings.json", integration / "translations" / "en.json"):
         content = json.loads(path.read_text(encoding="utf-8"))
-        for name in ("worldrouter", "atlara", "hopscotch", "rapidmlx", "trustedrouter", "martllm"):
+        for name in ("worldrouter", "atlara", "hopscotch", "saettaai", "rapidmlx", "trustedrouter", "martllm"):
             form = content["config"]["step"][name]["data"]
             assert f"{name}_model" in form
             assert f"{name}_temperature" in form

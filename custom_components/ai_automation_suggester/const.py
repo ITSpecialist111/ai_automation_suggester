@@ -145,6 +145,10 @@ CONF_ATLARA_TEMPERATURE = "atlara_temperature"
 CONF_HOPSCOTCH_API_KEY = "hopscotch_api_key"
 CONF_HOPSCOTCH_MODEL = "hopscotch_model"
 CONF_HOPSCOTCH_TEMPERATURE = "hopscotch_temperature"
+# Saetta AI
+CONF_SAETTAAI_API_KEY = "saettaai_api_key"
+CONF_SAETTAAI_MODEL = "saettaai_model"
+CONF_SAETTAAI_TEMPERATURE = "saettaai_temperature"
 # TrustedRouter
 CONF_TRUSTEDROUTER_API_KEY = "trustedrouter_api_key"
 CONF_TRUSTEDROUTER_MODEL = "trustedrouter_model"
@@ -213,6 +217,7 @@ DEFAULT_MODELS = {
     "WorldRouter": "deepseek-v4-flash",
     "Atlara": "DeepSeek-V4.1-Flash",
     "Hopscotch": "z-ai/glm-5.3",
+    "Saetta AI": "saetta-ai",
     "Rapid-MLX": "default",
     "TrustedRouter": "deepseek/deepseek-v4-flash",
     "MartLLM": "deepseek/deepseek-v4-flash",
@@ -262,6 +267,7 @@ ENDPOINT_ATLASCLOUD = "https://api.atlascloud.ai/v1/chat/completions"
 ENDPOINT_WORLDROUTER = "https://inference-api.worldrouter.ai/v1/chat/completions"
 ENDPOINT_ATLARA = "https://api.atlara.ai/v1/chat/completions"
 ENDPOINT_HOPSCOTCH = "https://api.hopscotchlabs.ai/v1/chat/completions"
+ENDPOINT_SAETTAAI = "https://saettaai.com/api/v1/chat/completions"
 DEFAULT_RAPIDMLX_BASE_URL = "http://localhost:8000/v1"
 ENDPOINT_TRUSTEDROUTER = "https://api.trustedrouter.com/v1/chat/completions"
 ENDPOINT_MARTLLM = "https://api.martllm.com/v1/chat/completions"

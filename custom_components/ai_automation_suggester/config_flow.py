@@ -109,6 +109,9 @@ from .const import (
     CONF_RUNCRATE_API_KEY,
     CONF_RUNCRATE_MODEL,
     CONF_RUNCRATE_TEMPERATURE,
+    CONF_SAETTAAI_API_KEY,
+    CONF_SAETTAAI_MODEL,
+    CONF_SAETTAAI_TEMPERATURE,
     CONF_TRUSTEDROUTER_API_KEY,
     CONF_TRUSTEDROUTER_MODEL,
     CONF_TRUSTEDROUTER_TEMPERATURE,
@@ -165,6 +168,16 @@ class ProviderValidator:
         try:
             async with self.session.get(
                 "https://api.hopscotchlabs.ai/v1/models", headers=hdr, timeout=self.timeout
+            ) as response:
+                return await self._response_error(response)
+        except Exception as err:
+            return sanitize_provider_error(err)
+
+    async def validate_saettaai(self, api_key: str) -> str | None:
+        hdr = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+        try:
+            async with self.session.get(
+                "https://saettaai.com/api/v1/models", headers=hdr, timeout=self.timeout
             ) as response:
                 return await self._response_error(response)
         except Exception as err:
@@ -484,6 +497,28 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             user_input,
         )
 
+    async def async_step_saettaai(self, user_input=None):
+        async def _v(ui):
+            return await self.validator.validate_saettaai(ui[CONF_SAETTAAI_API_KEY])
+
+        schema = {
+            vol.Required(CONF_SAETTAAI_API_KEY): TextSelector(TextSelectorConfig(type="password")),
+            vol.Optional(CONF_SAETTAAI_MODEL, default=DEFAULT_MODELS["Saetta AI"]): str,
+            vol.Optional(CONF_SAETTAAI_TEMPERATURE, default=DEFAULT_TEMPERATURE): vol.All(
+                vol.Coerce(float), vol.Range(min=0.0, max=2.0)
+            ),
+        }
+        self._add_token_fields(schema)
+        return await self._provider_form(
+            "saettaai",
+            vol.Schema(schema),
+            _v,
+            "AI Automation Suggester (Saetta AI)",
+            {},
+            {},
+            user_input,
+        )
+
     async def async_step_rapidmlx(self, user_input=None):
         async def _v(ui):
             return await self.validator.validate_rapidmlx(
@@ -584,6 +619,7 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "WorldRouter": self.async_step_worldrouter,
                 "Atlara": self.async_step_atlara,
                 "Hopscotch": self.async_step_hopscotch,
+                "Saetta AI": self.async_step_saettaai,
                 "Rapid-MLX": self.async_step_rapidmlx,
                 "TrustedRouter": self.async_step_trustedrouter,
                 "MartLLM": self.async_step_martllm,
@@ -620,6 +656,7 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             "WorldRouter",
                             "Atlara",
                             "Hopscotch",
+                            "Saetta AI",
                             "Rapid-MLX",
                             "TrustedRouter",
                             "MartLLM",
@@ -1312,6 +1349,10 @@ class AIAutomationOptionsFlowHandler(config_entries.OptionsFlow):
             schema[vol.Optional(CONF_HOPSCOTCH_API_KEY, default=self._get_option(CONF_HOPSCOTCH_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
             schema[vol.Optional(CONF_HOPSCOTCH_MODEL, default=self._get_option(CONF_HOPSCOTCH_MODEL, DEFAULT_MODELS["Hopscotch"]))] = str
             schema[vol.Optional(CONF_HOPSCOTCH_TEMPERATURE, default=self._get_option(CONF_HOPSCOTCH_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
+        elif provider == "Saetta AI":
+            schema[vol.Optional(CONF_SAETTAAI_API_KEY, default=self._get_option(CONF_SAETTAAI_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
+            schema[vol.Optional(CONF_SAETTAAI_MODEL, default=self._get_option(CONF_SAETTAAI_MODEL, DEFAULT_MODELS["Saetta AI"]))] = str
+            schema[vol.Optional(CONF_SAETTAAI_TEMPERATURE, default=self._get_option(CONF_SAETTAAI_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
         elif provider == "Rapid-MLX":
             schema[vol.Optional(CONF_RAPIDMLX_BASE_URL, default=self._get_option(CONF_RAPIDMLX_BASE_URL, DEFAULT_RAPIDMLX_BASE_URL))] = str
             schema[vol.Optional(CONF_RAPIDMLX_MODEL, default=self._get_option(CONF_RAPIDMLX_MODEL, DEFAULT_MODELS["Rapid-MLX"]))] = str

@@ -778,6 +778,23 @@ PROVIDER_CATALOGS: dict[str, ProviderCatalog] = {
         True,
         "https://api.hopscotchlabs.ai/v1/models",
     ),
+    "Saetta AI": ProviderCatalog(
+        "Saetta AI",
+        "saetta-ai",
+        (
+            ModelCapabilities(
+                "saetta-ai",
+                "Saetta Arc",
+                context_window=220_000,
+                max_output_tokens=32_768,
+                supports_structured_output=True,
+                supports_json_schema=True,
+                supports_reasoning=True,
+            ),
+        ),
+        True,
+        "https://saettaai.com/api/v1/models",
+    ),
     "TrustedRouter": ProviderCatalog(
         "TrustedRouter",
         "deepseek/deepseek-v4-flash",

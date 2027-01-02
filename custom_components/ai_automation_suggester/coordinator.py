@@ -136,6 +136,9 @@ from .const import (
     CONF_RUNCRATE_API_KEY,
     CONF_RUNCRATE_MODEL,
     CONF_RUNCRATE_TEMPERATURE,
+    CONF_SAETTAAI_API_KEY,
+    CONF_SAETTAAI_MODEL,
+    CONF_SAETTAAI_TEMPERATURE,
     CONF_TRUSTEDROUTER_API_KEY,
     CONF_TRUSTEDROUTER_MODEL,
     CONF_TRUSTEDROUTER_TEMPERATURE,
@@ -165,6 +168,7 @@ from .const import (
     ENDPOINT_PERPLEXITY,
     ENDPOINT_REQUESTY,
     ENDPOINT_RUNCRATE,
+    ENDPOINT_SAETTAAI,
     ENDPOINT_TRUSTEDROUTER,
     ENDPOINT_WORLDROUTER,
     MINIMAX_BASE_URLS,
@@ -383,6 +387,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "WorldRouter": CONF_WORLDROUTER_MODEL,
             "Atlara": CONF_ATLARA_MODEL,
             "Hopscotch": CONF_HOPSCOTCH_MODEL,
+            "Saetta AI": CONF_SAETTAAI_MODEL,
             "Rapid-MLX": CONF_RAPIDMLX_MODEL,
             "TrustedRouter": CONF_TRUSTEDROUTER_MODEL,
             "MartLLM": CONF_MARTLLM_MODEL,
@@ -1101,6 +1106,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "WorldRouter": self._worldrouter,
             "Atlara": self._atlara,
             "Hopscotch": self._hopscotch,
+            "Saetta AI": self._saettaai,
             "Rapid-MLX": self._rapidmlx,
             "TrustedRouter": self._trustedrouter,
             "MartLLM": self._martllm,
@@ -1734,6 +1740,25 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             provider_label="Hopscotch",
         )
         return self._extract_chat_content(response, "Hopscotch") if response else None
+
+    async def _saettaai(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_SAETTAAI_API_KEY)
+        if not api_key:
+            raise ValueError("Saetta AI API key not configured")
+        model = self._current_model("Saetta AI")
+        body = self._openai_compatible_body(
+            provider="Saetta AI",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_SAETTAAI_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_SAETTAAI,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="Saetta AI",
+        )
+        return self._extract_chat_content(response, "Saetta AI") if response else None
 
     async def _rapidmlx(self, prompt: str) -> str | None:
         endpoint = openai_chat_endpoint(self._opt(CONF_RAPIDMLX_BASE_URL, DEFAULT_RAPIDMLX_BASE_URL))

@@ -598,6 +598,7 @@ def test_litellm_temperature_follows_model_capabilities(monkeypatch, model, send
     ("Atlara", "atlara", "qwen/qwen3.8-27b", True),
     ("Hopscotch", "hopscotch", "z-ai/glm-5.3", True),
     ("Hopscotch", "hopscotch", "anthropic/claude-sonnet-5-5", False),
+    ("Saetta AI", "saettaai", "saetta-ai", True),
     ("Rapid-MLX", "rapidmlx", "default", True),
     ("TrustedRouter", "trustedrouter", "deepseek/deepseek-v4-flash", True),
     ("TrustedRouter", "trustedrouter", "qwen/qwen3.8-max", False),
