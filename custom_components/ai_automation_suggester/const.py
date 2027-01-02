@@ -137,6 +137,10 @@ CONF_ATLASCLOUD_TEMPERATURE = "atlascloud_temperature"
 CONF_WORLDROUTER_API_KEY = "worldrouter_api_key"
 CONF_WORLDROUTER_MODEL = "worldrouter_model"
 CONF_WORLDROUTER_TEMPERATURE = "worldrouter_temperature"
+# Atlara
+CONF_ATLARA_API_KEY = "atlara_api_key"
+CONF_ATLARA_MODEL = "atlara_model"
+CONF_ATLARA_TEMPERATURE = "atlara_temperature"
 
 # Cheaper Inference
 CONF_CHEAPERINFERENCE_API_KEY = "cheaperinference_api_key"
@@ -190,6 +194,7 @@ DEFAULT_MODELS = {
     "Runcrate": "deepseek-ai/DeepSeek-V4.1-Flash",
     "Atlas Cloud": "deepseek-ai/deepseek-v4-flash",
     "WorldRouter": "deepseek-v4-flash",
+    "Atlara": "DeepSeek-V4.1-Flash",
     "Generic OpenAI": "gpt-4o-mini",
     "LiteLLM": "openai/gpt-4o-mini",
 }
@@ -234,6 +239,7 @@ ENDPOINT_OPPER = "https://api.opper.ai/v3/compat/chat/completions"
 ENDPOINT_RUNCRATE = "https://api.runcrate.ai/v1/chat/completions"
 ENDPOINT_ATLASCLOUD = "https://api.atlascloud.ai/v1/chat/completions"
 ENDPOINT_WORLDROUTER = "https://inference-api.worldrouter.ai/v1/chat/completions"
+ENDPOINT_ATLARA = "https://api.atlara.ai/v1/chat/completions"
 
 
 # ─────────────────────────────────────────────────────────────

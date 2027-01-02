@@ -15,12 +15,12 @@ from homeassistant.helpers.selector import TextSelector, TextSelectorConfig
 from .const import (
     CONF_ANTHROPIC_API_KEY,
     CONF_ANTHROPIC_MODEL,
+    CONF_ATLARA_API_KEY,
+    CONF_ATLARA_MODEL,
+    CONF_ATLARA_TEMPERATURE,
     CONF_ATLASCLOUD_API_KEY,
     CONF_ATLASCLOUD_MODEL,
     CONF_ATLASCLOUD_TEMPERATURE,
-    CONF_WORLDROUTER_API_KEY,
-    CONF_WORLDROUTER_MODEL,
-    CONF_WORLDROUTER_TEMPERATURE,
     CONF_CHEAPERINFERENCE_API_KEY,
     CONF_CHEAPERINFERENCE_MODEL,
     CONF_CHEAPERINFERENCE_REASONING_MAX_TOKENS,
@@ -100,6 +100,9 @@ from .const import (
     CONF_RUNCRATE_API_KEY,
     CONF_RUNCRATE_MODEL,
     CONF_RUNCRATE_TEMPERATURE,
+    CONF_WORLDROUTER_API_KEY,
+    CONF_WORLDROUTER_MODEL,
+    CONF_WORLDROUTER_TEMPERATURE,
     CONFIG_VERSION,
     DEFAULT_HISTORY_RETENTION,
     DEFAULT_MAX_INPUT_TOKENS,
@@ -307,6 +310,16 @@ class ProviderValidator:
         except Exception as err:
             return sanitize_provider_error(err)
 
+    async def validate_atlara(self, api_key: str) -> str | None:
+        hdr = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+        try:
+            async with self.session.get(
+                "https://api.atlara.ai/v1/models", headers=hdr, timeout=self.timeout
+            ) as response:
+                return await self._response_error(response)
+        except Exception as err:
+            return sanitize_provider_error(err)
+
     async def validate_atlascloud(self, api_key: str, model: str) -> str | None:
         hdr = {"content-type": "application/json"}
         if api_key:
@@ -368,6 +381,30 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self.validator: ProviderValidator | None = None
 
     # ───────── Initial provider choice ─────────
+    async def async_step_atlara(self, user_input=None):
+        async def _v(ui):
+            return await self.validator.validate_atlara(ui[CONF_ATLARA_API_KEY])
+
+        schema = {
+            vol.Required(CONF_ATLARA_API_KEY): TextSelector(TextSelectorConfig(type="password")),
+            vol.Optional(
+                CONF_ATLARA_MODEL, default=DEFAULT_MODELS["Atlara"]
+            ): str,
+            vol.Optional(
+                CONF_ATLARA_TEMPERATURE, default=DEFAULT_TEMPERATURE
+            ): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0)),
+        }
+        self._add_token_fields(schema)
+        return await self._provider_form(
+            "atlara",
+            vol.Schema(schema),
+            _v,
+            "AI Automation Suggester (Atlara)",
+            {},
+            {},
+            user_input,
+        )
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
         errors: dict[str, str] = {}
         if user_input:
@@ -391,6 +428,7 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "Runcrate": self.async_step_runcrate,
                 "Atlas Cloud": self.async_step_atlascloud,
                 "WorldRouter": self.async_step_worldrouter,
+                "Atlara": self.async_step_atlara,
                 "OpenAI Azure": self.async_step_openai_azure,
                 "Generic OpenAI": self.async_step_generic_openai,
                 "LiteLLM": self.async_step_litellm,
@@ -422,6 +460,7 @@ class AIAutomationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             "Runcrate",
                             "Atlas Cloud",
                             "WorldRouter",
+                            "Atlara",
                         ]
                     )
                 }
@@ -1103,6 +1142,10 @@ class AIAutomationOptionsFlowHandler(config_entries.OptionsFlow):
             schema[vol.Optional(CONF_WORLDROUTER_API_KEY, default=self._get_option(CONF_WORLDROUTER_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
             schema[vol.Optional(CONF_WORLDROUTER_MODEL, default=self._get_option(CONF_WORLDROUTER_MODEL, DEFAULT_MODELS["WorldRouter"]))] = str
             schema[vol.Optional(CONF_WORLDROUTER_TEMPERATURE, default=self._get_option(CONF_WORLDROUTER_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
+        elif provider == "Atlara":
+            schema[vol.Optional(CONF_ATLARA_API_KEY, default=self._get_option(CONF_ATLARA_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
+            schema[vol.Optional(CONF_ATLARA_MODEL, default=self._get_option(CONF_ATLARA_MODEL, DEFAULT_MODELS["Atlara"]))] = str
+            schema[vol.Optional(CONF_ATLARA_TEMPERATURE, default=self._get_option(CONF_ATLARA_TEMPERATURE, DEFAULT_TEMPERATURE))] = vol.All(vol.Coerce(float), vol.Range(min=0.0, max=2.0))
         elif provider == "OpenAI Azure":
             schema[vol.Optional(CONF_OPENAI_AZURE_API_KEY, default=self._get_option(CONF_OPENAI_AZURE_API_KEY))] = TextSelector(TextSelectorConfig(type="password"))
             schema[vol.Optional(CONF_OPENAI_AZURE_ENDPOINT, default=self._get_option(CONF_OPENAI_AZURE_ENDPOINT))] = str

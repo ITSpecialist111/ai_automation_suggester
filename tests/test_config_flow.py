@@ -148,3 +148,16 @@ def test_worldrouter_setup_and_options_preserve_custom_models():
     form = asyncio.run(flow.async_step_init())
     result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
     assert result["data"]["worldrouter_model"] == "deepseek-v4-pro"
+
+
+def test_atlara_setup_and_options_preserve_custom_models():
+    setup = asyncio.run(AIAutomationConfigFlow().async_step_user({"provider": "Atlara"}))
+    assert setup["data_schema"]({"atlara_api_key": "test-key"})["atlara_model"] == "DeepSeek-V4.1-Flash"
+    entry = SimpleNamespace(
+        data={"provider": "Atlara", "atlara_api_key": "test-key"},
+        options={"atlara_model": "GLM-5.3"},
+    )
+    flow = AIAutomationOptionsFlowHandler(entry)
+    form = asyncio.run(flow.async_step_init())
+    result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
+    assert result["data"]["atlara_model"] == "GLM-5.3"

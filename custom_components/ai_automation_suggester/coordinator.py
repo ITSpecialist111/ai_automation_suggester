@@ -43,12 +43,12 @@ except ImportError:  # pragma: no cover - older HA / lightweight stubs
 from .const import (
     CONF_ANTHROPIC_API_KEY,
     CONF_ANTHROPIC_MODEL,
+    CONF_ATLARA_API_KEY,
+    CONF_ATLARA_MODEL,
+    CONF_ATLARA_TEMPERATURE,
     CONF_ATLASCLOUD_API_KEY,
     CONF_ATLASCLOUD_MODEL,
     CONF_ATLASCLOUD_TEMPERATURE,
-    CONF_WORLDROUTER_API_KEY,
-    CONF_WORLDROUTER_MODEL,
-    CONF_WORLDROUTER_TEMPERATURE,
     CONF_CHEAPERINFERENCE_API_KEY,
     CONF_CHEAPERINFERENCE_MODEL,
     CONF_CHEAPERINFERENCE_REASONING_MAX_TOKENS,
@@ -127,6 +127,9 @@ from .const import (
     CONF_RUNCRATE_API_KEY,
     CONF_RUNCRATE_MODEL,
     CONF_RUNCRATE_TEMPERATURE,
+    CONF_WORLDROUTER_API_KEY,
+    CONF_WORLDROUTER_MODEL,
+    CONF_WORLDROUTER_TEMPERATURE,
     DEFAULT_HISTORY_RETENTION,
     DEFAULT_MAX_TOKENS,
     DEFAULT_MODELS,
@@ -135,8 +138,8 @@ from .const import (
     DEFAULT_TEMPERATURE,
     DOMAIN,
     ENDPOINT_ANTHROPIC,
+    ENDPOINT_ATLARA,
     ENDPOINT_ATLASCLOUD,
-    ENDPOINT_WORLDROUTER,
     ENDPOINT_CHEAPERINFERENCE,
     ENDPOINT_GROQ,
     ENDPOINT_LOCALAI,
@@ -147,6 +150,7 @@ from .const import (
     ENDPOINT_PERPLEXITY,
     ENDPOINT_REQUESTY,
     ENDPOINT_RUNCRATE,
+    ENDPOINT_WORLDROUTER,
     MINIMAX_BASE_URLS,
     VERSION_ANTHROPIC,
 )
@@ -361,6 +365,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Runcrate": CONF_RUNCRATE_MODEL,
             "Atlas Cloud": CONF_ATLASCLOUD_MODEL,
             "WorldRouter": CONF_WORLDROUTER_MODEL,
+            "Atlara": CONF_ATLARA_MODEL,
             "OpenAI Azure": CONF_OPENAI_AZURE_DEPLOYMENT_ID,
             "Generic OpenAI": CONF_GENERIC_OPENAI_MODEL,
             "LiteLLM": CONF_LITELLM_MODEL,
@@ -1074,6 +1079,7 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             "Runcrate": self._runcrate,
             "Atlas Cloud": self._atlascloud,
             "WorldRouter": self._worldrouter,
+            "Atlara": self._atlara,
             "OpenAI Azure": self._openai_azure,
             "Generic OpenAI": self._generic_openai,
             "LiteLLM": self._litellm,
@@ -1666,6 +1672,25 @@ class AIAutomationCoordinator(DataUpdateCoordinator):
             provider_label="WorldRouter",
         )
         return self._extract_chat_content(response, "WorldRouter") if response else None
+
+    async def _atlara(self, prompt: str) -> str | None:
+        api_key = self._opt(CONF_ATLARA_API_KEY)
+        if not api_key:
+            raise ValueError("Atlara API key not configured")
+        model = self._current_model("Atlara")
+        body = self._openai_compatible_body(
+            provider="Atlara",
+            model=model,
+            prompt=self._trim_prompt(prompt),
+            temperature=float(self._opt(CONF_ATLARA_TEMPERATURE, DEFAULT_TEMPERATURE)),
+        )
+        response = await self._post_json(
+            ENDPOINT_ATLARA,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            body=body,
+            provider_label="Atlara",
+        )
+        return self._extract_chat_content(response, "Atlara") if response else None
 
     async def _minimax(self, prompt: str) -> str | None:
         api_key = self._opt(CONF_MINIMAX_API_KEY)
