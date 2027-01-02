@@ -178,6 +178,16 @@
           "max_output_tokens": "Max Output Tokens"
         }
       },
+      "saettaai": {
+        "title": "Configure Saetta AI",
+        "data": {
+          "saettaai_api_key": "Saetta AI API Key",
+          "saettaai_model": "Saetta AI Model",
+          "saettaai_temperature": "Temperature",
+          "max_input_tokens": "Max Input Tokens",
+          "max_output_tokens": "Max Output Tokens"
+        }
+      },
       "rapidmlx": {
         "title": "Configure Rapid-MLX",
         "data": {
@@ -360,6 +370,9 @@
           "hopscotch_api_key": "Hopscotch API Key",
           "hopscotch_model": "Hopscotch Model",
           "hopscotch_temperature": "Temperature (Hopscotch)",
+          "saettaai_api_key": "Saetta AI API Key",
+          "saettaai_model": "Saetta AI Model",
+          "saettaai_temperature": "Temperature (Saetta AI)",
           "rapidmlx_base_url": "Rapid-MLX Base URL",
           "rapidmlx_model": "Rapid-MLX Model",
           "rapidmlx_temperature": "Temperature (Rapid-MLX)",
