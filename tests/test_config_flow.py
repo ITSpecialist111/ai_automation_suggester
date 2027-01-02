@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -247,3 +249,42 @@ def test_martllm_setup_and_options_preserve_custom_models():
     result = asyncio.run(flow.async_step_init(form["data_schema"]({})))
     assert result["data"]["martllm_model"] == "z-ai/glm-5"
     assert result["data"]["martllm_temperature"] == 0.4
+
+
+@pytest.mark.parametrize("status,expected", [(200, None), (401, "401 Invalid API key")])
+def test_martllm_validation_checks_balance_not_public_model_list(monkeypatch, status, expected):
+    calls = []
+
+    class Response:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def text(self):
+            return "Invalid API key"
+
+    class Session:
+        def get(self, url, *, headers, timeout):
+            calls.append((url, headers["Authorization"]))
+            response = Response()
+            response.status = status
+            return response
+
+    monkeypatch.setattr(sys.modules[ProviderValidator.__module__], "async_get_clientsession", lambda hass: Session())
+    assert asyncio.run(ProviderValidator(None).validate_martllm("test-key", "custom-model")) == expected
+    assert calls == [("https://api.martllm.com/v1/balance", "Bearer test-key")]
+
+
+def test_all_provider_forms_have_setup_and_options_translation_keys():
+    integration = Path(__file__).resolve().parents[1] / "custom_components" / "ai_automation_suggester"
+    for path in (integration / "strings.json", integration / "translations" / "en.json"):
+        content = json.loads(path.read_text(encoding="utf-8"))
+        for name in ("worldrouter", "atlara", "hopscotch", "rapidmlx", "trustedrouter", "martllm"):
+            form = content["config"]["step"][name]["data"]
+            assert f"{name}_model" in form
+            assert f"{name}_temperature" in form
+            assert "max_input_tokens" in form
+            assert "max_output_tokens" in form
+            assert f"{name}_model" in content["options"]["step"]["init"]["data"]

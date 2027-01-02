@@ -592,6 +592,8 @@ def test_litellm_temperature_follows_model_capabilities(monkeypatch, model, send
     ("Atlas Cloud", "atlascloud", "qwen/qwen3.5-397b-a17b", True),
     ("WorldRouter", "worldrouter", "deepseek-v4-flash", True),
     ("WorldRouter", "worldrouter", "qwen/qwen3.5-397b-a17b", True),
+    ("WorldRouter", "worldrouter", "openai/gpt-6.1-sol", False),
+    ("WorldRouter", "worldrouter", "claude-sonnet-5-5:value-lite", False),
     ("Atlara", "atlara", "DeepSeek-V4.1-Flash", True),
     ("Atlara", "atlara", "qwen/qwen3.8-27b", True),
     ("Hopscotch", "hopscotch", "z-ai/glm-5.3", True),
@@ -603,6 +605,7 @@ def test_litellm_temperature_follows_model_capabilities(monkeypatch, model, send
     ("MartLLM", "martllm", "deepseek/deepseek-v4-flash", True),
     ("MartLLM", "martllm", "openai/gpt-5.4", False),
     ("MiniMax", "minimax", "MiniMax-M3.1-Flash", True),
+    ("MiniMax", "minimax", "MiniMax-M4", True),
     ("MiniMax", "minimax", "MiniMax-M2.7", True),
 ])
 def test_http_provider_smoke_generates_and_stores_suggestion(monkeypatch, provider, key, model, send_temperature):
@@ -619,6 +622,7 @@ def test_http_provider_smoke_generates_and_stores_suggestion(monkeypatch, provid
     )
     requests = []
     titles = []
+    authorizations = []
     notifications = []
     monkeypatch.setattr(
         coordinator_module.persistent_notification,
@@ -637,6 +641,7 @@ def test_http_provider_smoke_generates_and_stores_suggestion(monkeypatch, provid
             body = await request.json()
             requests.append(body)
             titles.append(request.headers.get("X-Title"))
+            authorizations.append(request.headers.get("Authorization"))
             if not send_temperature and "temperature" in body:
                 return web.json_response({"error": "temperature is not supported"}, status=400)
             if key == "anthropic":
@@ -665,6 +670,10 @@ def test_http_provider_smoke_generates_and_stores_suggestion(monkeypatch, provid
             await runner.cleanup()
         assert len(requests) == 1
         assert titles == ["AI Automation Suggester" if provider == "TrustedRouter" else None]
+        if provider in {"Rapid-MLX", "Anthropic"}:
+            assert authorizations == [None]
+        else:
+            assert authorizations == ["Bearer smoke-test-key"]
         assert requests[0]["model"] == model
         assert ("temperature" in requests[0]) is send_temperature
         assert requests[0]["max_tokens"] > 0

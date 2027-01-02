@@ -164,24 +164,40 @@
           "worldrouter_api_key": "WorldRouter API Key",
           "worldrouter_model": "WorldRouter Model",
           "worldrouter_temperature": "Temperature",
+          "max_input_tokens": "Max Input Tokens",
+          "max_output_tokens": "Max Output Tokens"
+        }
+      },
       "hopscotch": {
         "title": "Configure Hopscotch",
         "data": {
           "hopscotch_api_key": "Hopscotch API Key",
           "hopscotch_model": "Hopscotch Model",
           "hopscotch_temperature": "Temperature",
+          "max_input_tokens": "Max Input Tokens",
+          "max_output_tokens": "Max Output Tokens"
+        }
+      },
       "rapidmlx": {
         "title": "Configure Rapid-MLX",
         "data": {
           "rapidmlx_base_url": "Rapid-MLX Base URL",
           "rapidmlx_model": "Rapid-MLX Model",
           "rapidmlx_temperature": "Temperature",
+          "max_input_tokens": "Max Input Tokens",
+          "max_output_tokens": "Max Output Tokens"
+        }
+      },
       "trustedrouter": {
         "title": "Configure TrustedRouter",
         "data": {
           "trustedrouter_api_key": "TrustedRouter API Key",
           "trustedrouter_model": "TrustedRouter Model",
           "trustedrouter_temperature": "Temperature",
+          "max_input_tokens": "Max Input Tokens",
+          "max_output_tokens": "Max Output Tokens"
+        }
+      },
       "martllm": {
         "title": "Configure MartLLM",
         "data": {

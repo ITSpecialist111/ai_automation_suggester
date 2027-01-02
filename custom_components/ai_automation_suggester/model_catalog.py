@@ -1009,6 +1009,7 @@ def get_model_capabilities(provider: str, model: str | None) -> ModelCapabilitie
                 "Opper",
                 "Runcrate",
                 "Atlas Cloud",
+                "WorldRouter",
                 "Atlara",
                 "Hopscotch",
                 "TrustedRouter",
